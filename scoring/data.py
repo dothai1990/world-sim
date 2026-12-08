@@ -24,6 +24,17 @@ def holdout_start(path=None):
     return int(m.group(1)) if m else None
 
 
+def holdout_end(path=None):
+    """Năm cuối của phần số thật niêm phong (calibration/sealed.yaml, khoá `sealed_to`). Không có file hoặc khoá thì None. Chỉ đọc con số."""
+    p = Path(path) if path else HOLDOUT_CONFIG
+    try:
+        text = p.read_text(encoding="utf-8")
+    except OSError:
+        return None
+    m = re.search(r"^\s*sealed_to\s*:\s*(\d{4})\s*(?:#.*)?$", text, re.M)
+    return int(m.group(1)) if m else None
+
+
 CONF_RANK = {"green": 0, "yellow": 1, "grey": 2}
 CONF_NAME = {v: k for k, v in CONF_RANK.items()}
 LEVELS = ("region", "province", "cell")

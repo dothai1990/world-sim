@@ -1,13 +1,17 @@
 """Phần xử lý dữ liệu cho giao diện: danh mục, địa danh, dựng YAML từ biểu mẫu, ảnh chụp, lần chạy, so sánh, bản đồ.
 
-Không đọc data/truth khi dựng đầu vào. Chỉ phần "So với thực tế" đọc score.json do scoring/ sinh ra.
+Không đọc data/truth khi dựng đầu vào, trừ "Theo lịch sử" (mục cuối file, docs/HISTORY-INPUTS.md): chỉ các nguồn ngoại sinh
+đã đăng ký trong HISTORY_SOURCES. Phần "So với thực tế" đọc score.json do scoring/ sinh ra.
 """
 import hashlib
 import importlib.util
 import io
 import json
 import logging
+import math
+import os
 import re
+import secrets
 import subprocess
 import sys
 import threading
@@ -21,6 +25,11 @@ UI = Path(__file__).resolve().parent
 LOG = logging.getLogger("wsim.ui")
 RUN_ID_RE = re.compile(r"^[A-Za-z0-9_.@-]+$")
 MAX_YEAR = 2005
+
+
+def start_year_message():
+    """Một câu duy nhất cho năm bắt đầu quá MAX_YEAR (biểu mẫu, API chạy, thông số nhánh gốc, số thật)."""
+    return f"Chọn năm bắt đầu từ {MAX_YEAR} trở về trước."
 
 KIND_LABEL = {"WORLD": "thế giới", "COUNTRY": "nước", "GROUP": "khối nước",
               "REGION": "vùng", "PROVINCE": "tỉnh", "ETHNIC": "dân tộc"}
@@ -62,13 +71,36 @@ def read_json(path):
         return json.load(f)
 
 
+def _retry_io(fn, tries=8, delay=0.05):
+    """Windows báo PermissionError khi file đang được tiến trình khác mở (đọc, quét virus): thử lại vài lần ngắn."""
+    for i in range(tries):
+        try:
+            return fn()
+        except PermissionError:
+            if i == tries - 1:
+                raise
+            time.sleep(delay * (i + 1))
+
+
+def read_json_retry(path):
+    return _retry_io(lambda: read_json(path))
+
+
 def write_json_atomic(path, obj):
+    """Ghi vào file tạm tên riêng (theo tiến trình và số ngẫu nhiên, nên hai tiến trình không đè nhau) rồi đổi tên."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    with io.open(tmp, "w", encoding="utf-8", newline="\n") as f:
-        json.dump(obj, f, ensure_ascii=False, indent=1)
-    tmp.replace(path)
+    tmp = path.with_name(f"{path.name}.{os.getpid()}.{secrets.token_hex(4)}.tmp")
+    try:
+        with io.open(tmp, "w", encoding="utf-8", newline="\n") as f:
+            json.dump(obj, f, ensure_ascii=False, indent=1)
+        _retry_io(lambda: os.replace(tmp, path))
+    finally:
+        if tmp.exists():
+            try:
+                tmp.unlink()
+            except OSError:
+                pass
 
 
 def month_label(step, start_year):
@@ -205,7 +237,7 @@ def catalog_api():
             seen.add(g)
             out.append({"label": g, "vars": groups[g]})
     return {"groups": out, "ops": [{"id": k, "label": v} for k, v in OP_LABEL.items()],
-            "explore_supported": explore_supported()}
+            "explore_supported": explore_supported(), "max_year": MAX_YEAR}
 
 
 # ---------------------------------------------------------------- tìm địa danh
@@ -244,18 +276,306 @@ def _kind_ok(gaz, nid, kinds):
     return not kinds or gaz.kind(nid) in kinds
 
 
+GLOBE_DIR = UI / "static" / "globe"
+SEARCH_LABEL = {"WORLD": "Thế giới", "COUNTRY": "Nước", "GROUP": "Khối nước", "REGION": "Vùng", "PROVINCE": "Tỉnh",
+                "ETHNIC": "Dân tộc", "admin1": "Tỉnh/bang", "place": "Thành phố"}
+CONTINENT_VI = {"Asia": "Châu Á", "Europe": "Châu Âu", "Africa": "Châu Phi", "North America": "Bắc Mỹ",
+                "South America": "Nam Mỹ", "Oceania": "Châu Đại Dương", "Antarctica": "Châu Nam Cực"}
+# nhóm GREG (G1SHORTNAM) ứng với dân tộc trong danh mục: 5 nhóm đầu cùng bảng với pipeline/ethnic.py, 4 nhóm sau chỉ để tìm kiếm có vị trí
+GREG_OF_CATALOG = {"ETH.KINH": "Vietnamese", "ETH.EDE": "Ede", "ETH.JRAI": "Jarai", "ETH.MNONG": "Mnong and Brao", "ETH.BAHNAR": "Banar",
+                   "ETH.HMONG": "Miao", "ETH.KHMER": "Khmers", "ETH.TAY": "Tay", "ETH.THAI": "Thai (incl. Thai Nea, Thai Pho)"}
+TIER = {"REGION_RUN": 0, "COUNTRY": 1, "WORLD": 1, "GROUP": 1, "REGION": 2, "PROVINCE": 2, "admin1": 2, "ETHNIC": 3, "place": 4}
+
+
+def _round3(v):
+    return None if v is None else [round(float(x), 3) for x in v]
+
+
+def _union_bbox(boxes):
+    boxes = [b for b in boxes if b]
+    if not boxes:
+        return None
+    return [min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes)]
+
+
+# từ hành chính chung: bỏ khỏi tên và từ khoá trước khi so (để "paris" không ra "… Parish")
+GENERIC_ADMIN = ("parish", "province", "county", "district", "department", "region", "state", "prefecture",
+                 "tinh", "quan", "huyen", "hat", "khu vuc", "vung", "bang")
+_GENERIC_RE = re.compile(r"\b(?:" + "|".join(GENERIC_ADMIN) + r")\b")
+
+
+def _form(nm, s):
+    """Dạng so khớp của một tên: (chuỗi liền, từ, từ sau khi bỏ từ hành chính chung).
+
+    Tách từ ở dấu cách, gạch nối, dấu nháy; chuỗi liền thì bỏ dấu nháy như c.norm."""
+    toks = nm(str(s).replace("'", " ").replace("’", " ")).split()
+    st = _GENERIC_RE.sub(" ", " ".join(toks)).split() or toks
+    return nm(s), toks, st
+
+
+def _forms_of(nm, names):
+    """[(tên gốc, dạng so khớp)] không lặp (theo chuỗi liền); tên chính đứng đầu."""
+    out, seen = [], set()
+    for x in names:
+        if not x:
+            continue
+        f = _form(nm, x)
+        if f[0] and f[0] not in seen:
+            seen.add(f[0])
+            out.append((x, f))
+    return out
+
+
+def _level(q, n):
+    """Mức khớp của truy vấn q với tên n (cùng dạng _form): 0 trùng hẳn, 1 là phần đầu của cả tên,
+    2 mọi từ của truy vấn là phần đầu của các từ liên tiếp trong tên; None nếu không khớp. Không có khớp chứa chuỗi tuỳ ý."""
+    if q[0] == n[0] or q[2] == n[2]:
+        return 0
+    if n[0].startswith(q[0]) or " ".join(n[2]).startswith(" ".join(q[2])):
+        return 1
+    qt, nt = q[2], n[2]
+    for j in range(len(nt) - len(qt) + 1):
+        if all(nt[j + i].startswith(t) for i, t in enumerate(qt)):
+            return 2
+    return None
+
+
+def _best_level(q, forms):
+    """(mức, tên khác tên chính đã khớp hoặc None). Tên chính thắng khi cùng mức."""
+    best = None
+    for pos, (orig, f) in enumerate(forms):
+        lv = _level(q, f)
+        if lv is not None and (best is None or lv < best[0]):
+            best = (lv, orig if pos else None)
+    return best
+
+
+def _merge_city_admin1(entries, nm):
+    """Tỉnh/bang và thành phố cùng tên (chuẩn hoá), tâm cách nhau < 0,5° là một nơi: giữ bbox của tỉnh/bang, nhãn "Thành phố"."""
+    by = {}
+    for e in entries:
+        if e["kind"] == "admin1" and e["lat"] is not None:
+            by.setdefault(nm(e["name"]), []).append(e)
+    drop = set()
+    for k, e in sorted(((k, e) for k, e in enumerate(entries) if e["kind"] == "place"), key=lambda t: -t[1]["pop"]):
+        cands = [a for a in by.get(nm(e["name"]), []) if "merged" not in a and math.hypot(a["lat"] - e["lat"], a["lon"] - e["lon"]) < 0.5]
+        if not cands:
+            continue
+        a = min(cands, key=lambda a: math.hypot(a["lat"] - e["lat"], a["lon"] - e["lon"]))
+        a.update(merged=True, label=e["label"], context=e["context"], pop=e["pop"])
+        a["others"] = list(dict.fromkeys(a["others"] + e["others"]))
+        have = {f[0] for _, f in a["forms"]}
+        a["forms"] += [x for x in e["forms"] if x[1][0] not in have]
+        drop.add(k)
+    return [e for k, e in enumerate(entries) if k not in drop]
+
+
+def globe_index():
+    """Chỉ mục tìm kiếm toàn cầu (nước, tỉnh/bang, thành phố, dân tộc), dựng một lần từ ui/static/globe rồi giữ trong bộ nhớ.
+
+    Trả None nếu chưa dựng dữ liệu quả địa cầu (python -m pipeline.globe).
+    """
+    names_p, places_p = GLOBE_DIR / "names.json", GLOBE_DIR / "places.json"
+    if not (names_p.exists() and places_p.exists()):
+        return None
+    d = ROOT / "input-compiler"
+    # khoá bộ nhớ: dữ liệu toàn cầu, danh mục/địa danh bộ biên dịch và danh sách ảnh chụp (ảnh chụp vùng mới -> thẻ `region` mới)
+    sig = (names_p.stat().st_mtime_ns, places_p.stat().st_mtime_ns,
+           tuple((d / n).stat().st_mtime_ns for n in ("catalog.yaml", "gazetteer.yaml")),
+           tuple((x["id"], x["hash"]) for x in list_snapshots()["snapshots"]))
+    with _lock:
+        hit = _cache.get("globe")
+        if hit and hit[0] == sig:
+            return hit[1]
+    c = compiler()
+    nm = c.norm
+    names = json.loads(names_p.read_text(encoding="utf-8"))
+    pl = json.loads(places_p.read_text(encoding="utf-8"))
+    countries, admin1, ethnic = names["countries"], names["admin1"], names["ethnic"]
+    cname = lambda k: countries[k]["name"] if 0 <= k < len(countries) else ""  # noqa: E731
+    entries = []
+
+    def add(e):
+        e["forms"] = _forms_of(nm, e["all_names"])
+        e["codes"] = [nm(x) for x in e.pop("codes", []) if x]
+        entries.append(e)
+
+    for k, e in enumerate(countries):
+        alts = [e["name_en"]]
+        ctx = SEARCH_LABEL["COUNTRY"] + (" · " + CONTINENT_VI[e["continent"]] if e.get("continent") in CONTINENT_VI else "")
+        cen = e["centroid"] or [None, None]
+        add({"id": f"GC.{e['iso3']}", "name": e["name"], "kind": "country", "tier": TIER["COUNTRY"], "label": SEARCH_LABEL["COUNTRY"],
+             "context": ctx, "lat": cen[1], "lon": cen[0], "bbox": e["bbox"], "cells_url": None, "region": None,
+             "others": [x for x in alts if x and x != e["name"]], "all_names": [e["name"]] + alts, "codes": [e["iso3"], e.get("iso2")],
+             "pop": 0, "ref": ("country", k)})
+    for k, e in enumerate(admin1):
+        ctry = cname(e["country"])
+        cen = e["centroid"] or [None, None]
+        add({"id": f"GA.{k}", "name": e["name"], "kind": "admin1", "tier": TIER["admin1"], "label": SEARCH_LABEL["admin1"],
+             "context": SEARCH_LABEL["admin1"] + (" · " + ctry if ctry else ""), "lat": cen[1], "lon": cen[0], "bbox": e["bbox"],
+             "cells_url": None, "region": None, "others": [e["name_en"]] if e["name_en"] and e["name_en"] != e["name"] else [],
+             "all_names": [e["name"], e["name_en"]], "pop": 0, "ref": ("admin1", k)})
+    for k, e in enumerate(ethnic):
+        ctry = cname(e["country"])
+        cen = e["centroid"] or [None, None]
+        add({"id": f"GE.{k}", "name": e["name"], "kind": "ethnic", "tier": TIER["ETHNIC"], "label": SEARCH_LABEL["ETHNIC"],
+             "context": SEARCH_LABEL["ETHNIC"] + (" · " + ctry if ctry else ""), "lat": cen[1], "lon": cen[0], "bbox": e["bbox"],
+             "cells_url": f"/api/globe/ethnic_cells?id={k}", "region": None,
+             "others": [x for x in (e["name_en"], e.get("greg")) if x and x != e["name"]],
+             "all_names": [e["name"], e["name_en"], e.get("greg")], "pop": 0, "ref": ("ethnic", k)})
+    rows = pl["rows"]
+    for k, (pname, pen, lon, lat, pop, ci, ai) in enumerate(rows):
+        ctry = cname(ci)
+        adm = admin1[ai]["name"] if 0 <= ai < len(admin1) else ""
+        where = ", ".join(x for x in ((adm if adm and nm(adm) != nm(pname) else ""), ctry) if x)
+        add({"id": f"GP.{k}", "name": pname, "kind": "place", "tier": TIER["place"], "label": SEARCH_LABEL["place"],
+             "context": SEARCH_LABEL["place"] + (" · " + where if where else ""), "lat": lat, "lon": lon, "bbox": None,
+             "cells_url": None, "region": None, "others": [pen] if pen and pen != pname else [],
+             "all_names": [pname, pen], "pop": pop, "ref": ("place", k, ci, ai)})
+    entries = _merge_city_admin1(entries, nm)
+    idx = {"entries": entries, "countries": countries, "admin1": admin1, "ethnic": ethnic}
+    _link_catalog(idx)
+    with _lock:
+        _cache["globe"] = (sig, idx)
+    return idx
+
+
+def _admin_has_name(nm, e, names):
+    """Tỉnh/bang e có tên (tiếng Việt hoặc tiếng Anh) nằm trong tập tên chuẩn hoá `names`."""
+    return nm(e["name"]) in names or nm(e["name_en"]) in names
+
+
+def _link_catalog(idx):
+    """Gắn mục danh mục (bộ biên dịch) với mục toàn cầu: lấy toạ độ, bbox, bối cảnh; mục toàn cầu trùng thì bỏ (danh mục thắng).
+
+    Tây Nguyên và các tỉnh thành viên (theo tên) đánh dấu vùng chạy được cho địa danh nằm trong đó.
+    """
+    cat, gaz = refs()
+    c = compiler()
+    nm = c.norm
+    countries, admin1, ethnic, entries = idx["countries"], idx["admin1"], idx["ethnic"], idx["entries"]
+    by_ref = {e["ref"][:2]: e for e in entries if e["ref"][0] != "place"}
+    geo = {}      # id danh mục -> {lat, lon, bbox, context, cells_url, hide: [(kind,k)]}
+    vn = next((k for k, e in enumerate(countries) if e["iso3"] == "VNM"), -1)
+
+    def norms(nid):
+        return {nm(x) for x in gaz.nodes[nid].get("names", [])} | {nm(nid)}
+
+    def fill(nid, ent, ctx, hide=()):
+        cen = [ent["lon"], ent["lat"]] if ent else [None, None]
+        geo[nid] = {"lat": cen[1], "lon": cen[0], "bbox": ent["bbox"] if ent else None, "context": ctx,
+                    "cells_url": ent["cells_url"] if ent else None, "hide": list(hide)}
+
+    for nid, n in gaz.nodes.items():
+        kind = n["kind"]
+        if kind == "COUNTRY":
+            ns = norms(nid)
+            k = next((k for k, e in enumerate(countries) if e.get("iso2") == nid), None)
+            if k is None:
+                k = next((k for k, e in enumerate(countries) if ns & {nm(e["name"]), nm(e["name_en"]), nm(e["iso3"])}), None)
+            ent = by_ref.get(("country", k)) if k is not None else None
+            fill(nid, ent, ent["context"] if ent else SEARCH_LABEL["COUNTRY"], [("country", k)] if k is not None else [])
+        elif kind == "PROVINCE":
+            ns = norms(nid)
+            parts = {nm(p) for name in n.get("names", []) for p in re.split(r"\s+-\s+", name) if p}
+            both = ns | parts
+            ks = [k for k, e in enumerate(admin1) if e["country"] == vn and _admin_has_name(nm, e, both)]
+            ents = [by_ref[("admin1", k)] for k in ks]
+            fill(nid, None, SEARCH_LABEL["PROVINCE"] + " · " + (countries[vn]["name"] if vn >= 0 else "Việt Nam"), [("admin1", k) for k in ks])
+            if ents:
+                bb = _union_bbox([e["bbox"] for e in ents])
+                geo[nid].update(bbox=bb, lon=(bb[0] + bb[2]) / 2, lat=(bb[1] + bb[3]) / 2)
+                if len(ents) == 1:
+                    geo[nid].update(lat=ents[0]["lat"], lon=ents[0]["lon"])
+        elif kind == "ETHNIC":
+            greg = GREG_OF_CATALOG.get(nid)
+            ns = norms(nid)
+            k = next((k for k, e in enumerate(ethnic) if (greg and e.get("greg") == greg)), None)
+            if k is None and not greg:
+                k = next((k for k, e in enumerate(ethnic) if ns & {nm(e["name"]), nm(e["name_en"]), nm(e.get("greg") or "")}), None)
+            ent = by_ref.get(("ethnic", k)) if k is not None else None
+            fill(nid, ent, ent["context"] if ent else SEARCH_LABEL["ETHNIC"], [("ethnic", k)] if k is not None else [])
+    for nid, n in gaz.nodes.items():     # vùng: hợp bbox các thành viên
+        if n["kind"] == "REGION":
+            mem = [geo[m] for m in n.get("members", []) if m in geo and geo[m]["bbox"]]
+            bb = _union_bbox([g["bbox"] for g in mem])
+            geo[nid] = {"lat": None if not bb else (bb[1] + bb[3]) / 2, "lon": None if not bb else (bb[0] + bb[2]) / 2, "bbox": bb,
+                        "context": SEARCH_LABEL["REGION"] + " · " + (countries[vn]["name"] if vn >= 0 else "Việt Nam"), "cells_url": None, "hide": []}
+    hidden = {h for g in geo.values() for h in g["hide"]}
+    idx["geo"] = geo
+    idx["entries"] = [e for e in entries if e["ref"][:2] not in hidden]
+    # địa danh trong tỉnh thuộc vùng chạy được -> region (theo ảnh chụp của vùng)
+    region_of_admin1 = {}
+    mi = map_index()
+    for nid, g in geo.items():
+        reg = (mi.get(nid) or {}).get("region")
+        if reg and gaz.kind(nid) == "PROVINCE":
+            for h in g["hide"]:
+                region_of_admin1[h[1]] = reg
+    for e in idx["entries"]:
+        r = e["ref"]
+        if r[0] == "admin1" and r[1] in region_of_admin1:
+            e["region"] = region_of_admin1[r[1]]
+        elif r[0] == "place" and r[3] in region_of_admin1:
+            e["region"] = region_of_admin1[r[3]]
+
+
+def globe_ethnic_cells(k):
+    """Chỉ số các ô có nhóm dân tộc k (chỉ số trong names.json.ethnic) trong 3 nhóm lớn nhất."""
+    import numpy as np
+    idx = globe_index()
+    p = GLOBE_DIR / "ethnic.u16"
+    if idx is None or not p.exists():
+        raise UiError("Chưa có dữ liệu quả địa cầu.", 404)
+    if not 0 <= k < len(idx["ethnic"]):
+        raise UiError("Không thấy dân tộc này.", 404)
+    sig = p.stat().st_mtime_ns
+    with _lock:
+        hit = _cache.get("ethnic_u16")
+        if not hit or hit[0] != sig:
+            hit = (sig, np.fromfile(p, dtype="<u2").reshape(-1, 3))
+            _cache["ethnic_u16"] = hit
+    arr = hit[1]
+    return {"cells": np.flatnonzero((arr == k + 1).any(axis=1)).tolist()}
+
+
 def search_places(q, kinds=None, year=None, limit=12):
-    """Tìm địa danh không phân biệt dấu. kinds: danh sách loại cho phép; year: năm đang xem (lọc theo ranh giới năm đó)."""
+    """Tìm địa danh không phân biệt dấu: mục danh mục của bộ biên dịch (có `map`) và, khi không lọc `kinds`, cả mục toàn cầu.
+
+    kinds: danh sách loại cho phép (chỉ danh mục); year: năm đang xem (lọc theo ranh giới năm đó).
+    Mức khớp: 0 trùng hẳn tên, 1 là phần đầu của cả tên, 2 các từ của truy vấn là phần đầu của các từ liên tiếp trong tên
+    (tách ở dấu cách, gạch nối, dấu nháy; bỏ từ hành chính chung như parish, county, tỉnh trước khi so). Mức 2 chỉ hiện khi
+    có dưới 5 kết quả mức 0 và 1. Mã nước (2–3 chữ) chỉ khớp khi truy vấn đúng 2–3 chữ, tính mức 1 và đứng sau tên khớp đầu.
+    Cùng mức thì vùng chạy được, nước, tỉnh, dân tộc, thành phố (đông dân trước). Khớp bằng tên khác (tên tiếng Anh...)
+    thì tên đó được ghi thêm vào cuối `context`. Mục trùng cả tên lẫn `context` chỉ giữ một.
+    """
     cat, gaz = refs()
     c = compiler()
     q = (q or "").strip()
     if not q and not kinds:
         return []
-    ids = gaz.find(q) if q else sorted(gaz.nodes)
-    nq = c.norm(q)
+    nm = c.norm
+    qf = _form(nm, q) if q else None
+    code_ok = bool(q) and 2 <= len(q) <= 3 and qf[0] != ""
     mi = map_index()
+    gi = globe_index()
+    geo = (gi or {}).get("geo") or {}
     out = []
-    for nid in ids:
+
+    def judge(forms, codes):
+        """(mức, mã nước?, tên khác đã khớp) hoặc None."""
+        if qf is None:
+            return 1, 0, None
+        best = _best_level(qf, forms)
+        hit = (best[0], 0, best[1]) if best else None
+        if code_ok and qf[0] in codes and (hit is None or hit[0] > 1):
+            hit = (1, 1, None)
+        return hit
+
+    def ctx_of(base, via):
+        return base + (" · " + via if via else "")
+
+    for nid in sorted(gaz.nodes):
         if not _kind_ok(gaz, nid, kinds):
             continue
         n = gaz.nodes[nid]
@@ -266,13 +586,42 @@ def search_places(q, kinds=None, year=None, limit=12):
             ok = gaz.valid(nid, (int(year), 1))
         if not ok and kinds:
             continue
-        starts = any(c.norm(x).startswith(nq) for x in names) if nq else True
-        out.append({"map": mi.get(nid), "id": nid, "name": gaz.name(nid), "kind": gaz.kind(nid), "kind_label": KIND_LABEL[gaz.kind(nid)],
-                    "others": names[1:], "valid": ok, "from": lo, "to": hi, "_rank": (0 if starts else 1, 0 if ok else 1, len(names[0]) if names else 0)})
+        hit = judge(_forms_of(nm, names), [nm(nid)] if "." not in nid else [])
+        if hit is None:
+            continue
+        kind = gaz.kind(nid)
+        g = geo.get(nid) or {}
+        m = mi.get(nid)
+        region = m["region"] if m else None
+        tier = TIER["REGION_RUN"] if (kind == "REGION" and m) else TIER.get(kind, 2)
+        out.append({"map": m, "id": nid, "name": gaz.name(nid), "kind": kind.lower(), "kind_label": SEARCH_LABEL[kind],
+                    "context": ctx_of(g.get("context") or SEARCH_LABEL[kind], hit[2]), "lat": g.get("lat"), "lon": g.get("lon"),
+                    "bbox": _round3(g.get("bbox")), "cells_url": g.get("cells_url"), "region": region,
+                    "others": names[1:], "valid": ok, "from": lo, "to": hi,
+                    "_lv": hit[0], "_rank": (hit[0], hit[1], tier, 0 if ok else 1, 0, len(names[0]) if names else 0)})
+    if gi and q and not kinds:
+        for e in gi["entries"]:
+            hit = judge(e["forms"], e["codes"])
+            if hit is None:
+                continue
+            out.append({"map": None, "id": e["id"], "name": e["name"], "kind": e["kind"], "kind_label": e["label"],
+                        "context": ctx_of(e["context"], hit[2]),
+                        "lat": e["lat"], "lon": e["lon"], "bbox": _round3(e["bbox"]), "cells_url": e["cells_url"], "region": e["region"],
+                        "others": e["others"], "valid": True, "from": None, "to": None,
+                        "_lv": hit[0], "_rank": (hit[0], hit[1], e["tier"], 0, -e["pop"], len(e["name"]))})
     out.sort(key=lambda x: x["_rank"])
+    seen, res = set(), []
     for x in out:
+        key = (x["name"], x["context"])
+        if key not in seen:
+            seen.add(key)
+            res.append(x)
+    if sum(1 for x in res if x["_lv"] <= 1) >= 5:
+        res = [x for x in res if x["_lv"] <= 1]
+    for x in res:
         x.pop("_rank")
-    return out[:limit]
+        x.pop("_lv")
+    return res[:limit]
 
 
 # ---------------------------------------------------------------- ảnh chụp
@@ -703,23 +1052,32 @@ def vn_num(v):
     return t.replace(".", ",")
 
 
+def describe_op(r):
+    """Một thao tác bằng chữ thường, vd 'Giá cà phê thế giới ×1,5' (không kèm tháng)."""
+    op = r.get("op")
+    if op == "scale":
+        txt = f"×{vn_num(r['value'])}"
+    elif op == "add":
+        txt = ("+" if r["value"] >= 0 else "−") + vn_num(abs(r["value"]))
+    elif op == "set":
+        txt = f"= {vn_num(r['value'])}"
+    else:
+        txt = "theo chuỗi"
+    return f"{var_label(r['var'])} {txt}"
+
+
+def ops_of(compiled, start_year):
+    """Danh sách thao tác theo tháng: [{step, month_label, text}], mỗi thao tác một dòng."""
+    items = sorted(compiled.get("interventions", []), key=lambda r: r["step"])
+    return [{"step": r["step"], "month_label": month_label(r["step"], start_year), "text": describe_op(r)} for r in items]
+
+
 def describe_compiled(compiled, start_year, limit=2):
     """Mô tả ngắn các thay đổi của một đầu vào, vd 'Giá cà phê ×1,5 từ 1/1994'."""
     items = sorted(compiled.get("interventions", []), key=lambda r: r["step"])
     if not items:
         return "Không nhập gì"
-    parts = []
-    for r in items:
-        op = r.get("op")
-        if op == "scale":
-            txt = f"×{vn_num(r['value'])}"
-        elif op == "add":
-            txt = ("+" if r["value"] >= 0 else "−") + vn_num(abs(r["value"]))
-        elif op == "set":
-            txt = f"= {vn_num(r['value'])}"
-        else:
-            txt = "theo chuỗi"
-        parts.append(f"{var_label(r['var'])} {txt} từ {r['step'] % 12 + 1}/{start_year + r['step'] // 12}")
+    parts = [f"{describe_op(r)} từ {r['step'] % 12 + 1}/{start_year + r['step'] // 12}" for r in items]
     out = "; ".join(parts[:limit])
     if len(parts) > limit:
         out += f" và {len(parts) - limit} thay đổi khác"
@@ -750,7 +1108,11 @@ def run_desc(summary, meta=None):
     c = compiled_index().get(summary.get("input_hash"))
     year = summary.get("snapshot", {}).get("year", 0)
     if c is not None:
-        return describe_compiled(c, year)
+        d = describe_compiled(c, year)
+        # nhánh chạy từ nút "Theo lịch sử" (biểu mẫu lưu trong runmeta mang dấu history)
+        if meta and (meta.get("form") or {}).get("history") and meta.get("kind") == "branch":
+            return "Theo lịch sử: " + d
+        return d
     iv = summary.get("intervened_vars")
     if iv == []:
         return "Không nhập gì"
@@ -768,15 +1130,18 @@ def run_row(d):
     cmp_files = sorted(p.name[len("compare-"):-len(".json")] for p in d.glob("compare-*.json"))
     _, gaz = refs()
     rid = (snap.get("id") or "").split("@")[0]
+    comp = compiled_index().get(s.get("input_hash"))
     return {"id": d.name, "snapshot": snap.get("id"), "year": year, "runs": s.get("runs"), "start_step": s.get("start_step"),
             "place": gaz.name(rid) if rid in gaz.nodes else rid, "desc": run_desc(s, meta),
+            "ops": ops_of(comp, year) if comp is not None else [],
             "stop_step": stop, "stop_reason": s.get("stop_reason"), "stop_label": month_label(stop, year) if year else "",
             "until": s.get("until"), "input_hash": (s.get("input_hash") or "")[:12], "date": time.strftime("%Y-%m-%d %H:%M", time.localtime(st.stat().st_mtime)),
             "ts": st.stat().st_mtime, "seconds": s.get("seconds"), "mode": s.get("mode"),
             "intervened": [var_label(v) for v in (iv or [])], "is_base": iv == [],
             "has_members": (d / "members.npz").exists(), "has_score": (d / "score.json").exists(),
             "compares": cmp_files, "fp_ok": s.get("model_fingerprint") == fingerprint(),
-            "from_run": meta.get("from_run"), "base_run": meta.get("base_run"), "kind": meta.get("kind"),
+            "from_run": meta.get("from_run"), "fork_step": meta.get("fork_step"), "base_run": meta.get("base_run"),
+            "kind": meta.get("kind"), "bai_pending": meta.get("bai_pending") if isinstance(meta.get("bai_pending"), dict) else None,
             "unused": sorted({var_label(u["var"]) for u in s.get("unused_levers", [])}),
             "params_hash": (s.get("params_hash") or "")[:12]}
 
@@ -1081,3 +1446,176 @@ def get_score(run_id):
         pass
     keep = [s for s in secs if s["tables"] or s["title"].startswith("Sự kiện")]
     return {"run": run_row(d), "sections": keep, "events": ev}
+
+
+# ---------------------------------------------------------------- theo lịch sử và thông số nhánh gốc
+# Xem docs/HISTORY-INPUTS.md. Sổ đăng ký: đòn bẩy -> nguồn số thật. Thêm số thật mới = thêm một mục ở đây
+# (và một hàm nạp ở HISTORY_LOADERS nếu chưa có kiểu nạp phù hợp); giao diện không phải sửa.
+SEAL_YEAR = 2010          # năm >= 2010 là vùng niêm phong (SPEC, docs/CALIBRATION.md): nguồn không ngoại sinh không được cho ra
+HISTORY_MONTH = 7         # trung bình năm đặt tại giữa năm
+HISTORY_SOURCES = {
+    "price.coffee": {
+        "loader": "truth_annual",
+        "path": "data/truth/price.coffee.parquet",    # World Bank Pink Sheet, Robusta, USD/kg, 1986-2019
+        "unit_id": "WORLD",                           # "WORLD" hoặc "REGION" (mã vùng bắt đầu)
+        "target": "WORLD",                            # nơi ghi vào biểu mẫu: "WORLD" hoặc "REGION"
+        "op": "series", "interp": "linear",
+        "exogenous": True,                            # giá thế giới không bị niêm phong (D2); chỉ nguồn ngoại sinh mới được qua năm 2010
+        "tag": "Số thật · World Bank",
+    },
+}
+
+
+def _truth_annual(entry, region, y0, y1):
+    """[(năm, giá trị)] cho y0..y1 từ file parquet dạng data/truth (cột unit_id, year, value)."""
+    import pandas as pd
+    unit = region if entry["unit_id"] == "REGION" else entry["unit_id"]
+    hi = y1 if entry.get("exogenous") else min(y1, SEAL_YEAR - 1)
+    # lọc ngay khi đọc: nguồn không ngoại sinh không bao giờ nạp dòng từ năm niêm phong
+    df = pd.read_parquet(ROOT / entry["path"], columns=["unit_id", "year", "value"],
+                         filters=[("year", ">=", int(y0)), ("year", "<=", int(hi))])
+    df = df[df["unit_id"] == unit].sort_values("year")
+    return [(int(y), float(v)) for y, v in zip(df["year"], df["value"])]
+
+
+HISTORY_LOADERS = {"truth_annual": _truth_annual}
+
+
+def history_points(var, region, y0, y1):
+    """Số thật của một đòn bẩy trong năm y0..y1: [(năm, giá trị)]; [] nếu không có.
+
+    Năm từ SEAL_YEAR trở đi bị bỏ với mọi nguồn không khai exogenous, và bỏ cả năm vượt MAX_YEAR."""
+    entry = HISTORY_SOURCES.get(var)
+    if entry is None:
+        return []
+    y1 = min(int(y1), MAX_YEAR)
+    if not entry.get("exogenous"):
+        y1 = min(y1, SEAL_YEAR - 1)
+    if int(y0) > y1:
+        return []
+    pts = HISTORY_LOADERS[entry["loader"]](entry, region, int(y0), y1)
+    return [(y, v) for y, v in pts if int(y0) <= y <= y1 and (entry.get("exogenous") or y < SEAL_YEAR)]
+
+
+def history_series_text(points):
+    """[(năm, giá trị)] -> '1991-07: 1,0708; 1992-07: 0,94' (dấu phẩy thập phân như ô nhập của biểu mẫu)."""
+    return "; ".join(f"{y}-{HISTORY_MONTH:02d}: " + fmt_num(v).replace(".", ",") for y, v in points)
+
+
+def history_inputs(region, year, until=None):
+    """Các dòng biểu mẫu cho mọi đòn bẩy có số thật từ năm bắt đầu tới năm kết thúc, và danh sách đòn bẩy chưa có số thật."""
+    cat, gaz = refs()
+    try:
+        year = int(year)
+    except (TypeError, ValueError):
+        raise UiError("Chọn năm bắt đầu.")
+    if not year <= MAX_YEAR:
+        raise UiError(start_year_message())
+    until = year + 9 if until in (None, "") else int(until)
+    until = min(until, MAX_YEAR)
+    if until < year:
+        raise UiError(f"Năm kết thúc từ {year} đến {MAX_YEAR}.")
+    if not region or region not in gaz.nodes:
+        raise UiError("Chọn nơi bắt đầu.")
+    rows, missing = [], []
+    for var in sorted(supported_levers(), key=lambda v: list(cat["vars"]).index(v) if v in cat["vars"] else 999):
+        spec = cat["vars"].get(var)
+        if spec is None:
+            continue
+        entry = HISTORY_SOURCES.get(var)
+        pts = history_points(var, region, year, until) if entry else []
+        if not pts:
+            missing.append({"var": var, "label": spec["label"], "unit": spec["unit"], "help": spec.get("help", "")})
+            continue
+        tid = region if entry["target"] == "REGION" else "WORLD"
+        rows.append({"year": pts[0][0], "month": str(HISTORY_MONTH), "var": var, "op": entry["op"],
+                     "value": history_series_text(pts), "duration": "", "interp": entry.get("interp", "step"),
+                     "target": tid, "targetName": gaz.name(tid), "edge_from": "", "edge_fromName": "", "edge_to": "", "edge_toName": "",
+                     "src": entry["tag"]})
+    return {"region": region, "year": year, "until": until, "operations": rows, "missing": missing}
+
+
+def history_flag(form, until_year):
+    """Giữ nhãn "Theo lịch sử" cho biểu mẫu chỉ khi mọi dòng số thật còn nguyên (chưa sửa, chưa xoá)
+    và không có dòng nào khác: dòng nhắm vào đòn bẩy số thật chưa phủ cũng làm mất nhãn. Nhãn chỉ là ghi chú: lỗi gì cũng trả None, không làm hỏng lần chạy."""
+    flag = form.get("history")
+    if not flag:
+        return None
+    try:
+        start = form.get("start") or {}
+        h = history_inputs(start.get("region"), start.get("year"), until_year)
+        rows = [r for r in form.get("rows") or [] if isinstance(r, dict) and r.get("var")]       # dòng trống chưa chọn gì không tính
+        key = lambda r: (r.get("var"), str(r.get("value")), str(r.get("year")), str(r.get("month")), r.get("op"))  # noqa: E731
+        need = {(r["var"], r["value"], str(r["year"]), r["month"], r["op"]) for r in h["operations"]}
+        if not need or not need <= {key(r) for r in rows}:
+            return None
+        if any(key(r) not in need for r in rows):
+            return None                         # có dòng khác số thật (đòn bẩy số thật chưa phủ, hoặc dòng thêm cho đòn bẩy đã phủ): không còn là thuần lịch sử
+        return {"start": h["year"], "until": h["until"]}
+    except UiError as e:
+        LOG.info("Bỏ nhãn Theo lịch sử: %s", e.message)
+        return None
+    except Exception:
+        LOG.exception("Không xác định được nhãn Theo lịch sử, bỏ nhãn")
+        return None
+
+
+def _lever_specs():
+    """Đòn bẩy trong engine/vars (kind: lever): id, đơn vị, mức mặc định, khoảng, cấp."""
+    d = ROOT / "engine" / "vars"
+    out = {}
+    for p in sorted(d.glob("*.yaml")):
+        try:
+            v = yaml.safe_load(p.read_text(encoding="utf-8"))
+        except (OSError, yaml.YAMLError):
+            LOG.exception("Không đọc được %s", p)
+            continue
+        if isinstance(v, dict) and v.get("kind") == "lever":
+            out[v["id"]] = v
+    return out
+
+
+def _snapshot_lever_values(snapshot_id):
+    """Giá trị đòn bẩy ghi sẵn trong ảnh chụp: world.json (cấp thế giới) và cột của provinces.parquet (cấp tỉnh)."""
+    import pandas as pd
+    d = ROOT / "data" / "snapshots" / snapshot_id
+    out = {}
+    try:
+        out.update({k: float(v) for k, v in read_json(d / "world.json").items() if isinstance(v, (int, float))})
+        prov = pd.read_parquet(d / "provinces.parquet")
+        for c in prov.columns:
+            if "." in c and not c.endswith("__conf") and prov[c].notna().any() and c not in out:
+                out[c] = float(prov[c].median())
+    except (OSError, ValueError):
+        pass
+    return out
+
+
+def base_params(snapshot_id):
+    """Mọi đòn bẩy: tên, giá trị lúc bắt đầu, đơn vị, và máy làm gì khi không nhập (đọc từ engine/vars và ảnh chụp)."""
+    info = snapshot_info(snapshot_id)
+    if info["year"] > MAX_YEAR:
+        raise UiError(start_year_message())
+    cat, gaz = refs()
+    snap = _snapshot_lever_values(snapshot_id)
+    items = []
+    for vid, sp in _lever_specs().items():
+        c = cat["vars"].get(vid)
+        if c is None:
+            continue
+        if vid in snap:
+            val, from_snap = snap[vid], True
+        elif sp.get("default") is not None:
+            val, from_snap = float(sp["default"]), False
+        else:
+            val, from_snap = None, False
+        if from_snap and sp.get("level") == "world":
+            how = f"Giữ nguyên mức năm {info['year'] - 1}"
+        else:
+            how = "Giữ nguyên như lúc bắt đầu"
+        items.append({"var": vid, "label": c["label"], "unit": sp.get("unit") or c["unit"],
+                      "value": val, "value_text": "—" if val is None else fmt_num(val).replace(".", ","), "how": how,
+                      "history": vid in HISTORY_SOURCES})
+    order = list(cat["vars"])
+    items.sort(key=lambda x: order.index(x["var"]))
+    return {"snapshot": snapshot_id, "place": info["region_name"], "year": info["year"], "items": items}

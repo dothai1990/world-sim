@@ -1,9 +1,10 @@
-/* Biểu đồ vẽ tay bằng SVG: dải theo thời gian (nhánh gốc xám, nhánh có màu) và cột chênh lệch. */
+/* Biểu đồ vẽ tay bằng SVG: dải theo thời gian (mốc so xám, nhánh có màu, số thật nét đứt) và cột chênh lệch. */
 'use strict';
 
 const TL = { ml: 58, mr: 14, mt: 12, mb: 26 };
 
-/* spec: {steps, base:{p10,p50,p90}, branch:{...}, startYear, ind:{kind,internal}, marks:[{step,label}], maxStep, height} */
+/* spec: {steps, base:{p10,p50,p90}, branch:{...}, startYear, ind:{kind,internal}, marks:[{step,label}], maxStep, height,
+   baseName, branchName (tên hiện ở chú thích), real: [{step, value}] số thật vẽ nét đứt (tuỳ chọn), mark: chữ dấu "mô hình chưa pass" vẽ ở góc (tuỳ chọn)} */
 function timelineChart(host, spec) {
   clear(host);
   const W = Math.max(280, host.clientWidth || 520), H = spec.height || 200;
@@ -13,6 +14,8 @@ function timelineChart(host, spec) {
   const m = last < 0 ? n : last;
   const all = [];
   for (const k of ['base', 'branch']) for (const p of ['p10', 'p90']) for (let i = 0; i < m; i++) if (spec[k][p][i] !== null) all.push(spec[k][p][i]);
+  const real = (spec.real || []).filter((r) => r.step <= maxStep && r.value !== null);
+  real.forEach((r) => all.push(r.value));
   let lo = Math.min(...all), hi = Math.max(...all);
   if (spec.ind.kind !== 'count') lo = Math.min(lo, 0);
   const ticks = niceTicks(lo, hi, 4);
@@ -20,7 +23,7 @@ function timelineChart(host, spec) {
   const x = (s) => TL.ml + (s / maxStep) * (W - TL.ml - TL.mr);
   const y = (v) => H - TL.mb - ((v - y0) / (y1 - y0 || 1)) * (H - TL.mb - TL.mt);
   const root = svg('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'img', tabindex: 0,
-    'aria-label': spec.label + ': dải 10–90% của nhánh gốc và nhánh' });
+    'aria-label': spec.label + ': dải 10–90% của ' + (spec.baseName || 'mốc so') + ' và ' + (spec.branchName || 'nhánh') });
   // lưới ngang
   ticks.forEach((t) => {
     root.appendChild(svg('line', { x1: TL.ml, x2: W - TL.mr, y1: y(t), y2: y(t), stroke: t === y0 ? COL.axis : COL.grid, 'stroke-width': 1 }));
@@ -47,6 +50,14 @@ function timelineChart(host, spec) {
   root.appendChild(band(spec.branch, COL.blue, 0.16));
   root.appendChild(line(spec.base, COL.baseGrey));
   root.appendChild(line(spec.branch, COL.blue));
+  // số thật: nét đứt, chấm ở từng năm đo được
+  if (real.length) {
+    let p = '';
+    real.forEach((r, i) => { p += (i ? 'L' : 'M') + x(r.step).toFixed(1) + ' ' + y(r.value).toFixed(1); });
+    root.appendChild(svg('path', { d: p, fill: 'none', stroke: COL.ink, 'stroke-width': 1.6, 'stroke-dasharray': '5 4', opacity: 0.8 }));
+    real.forEach((r) => root.appendChild(svg('circle', { cx: x(r.step), cy: y(r.value), r: 2.6, fill: COL.surface, stroke: COL.ink, 'stroke-width': 1.4 })));
+  }
+  if (spec.mark) root.appendChild(svg('text', { x: W - TL.mr - 2, y: TL.mt + 10, 'text-anchor': 'end', fill: '#9a6a00', 'font-size': 11, 'font-weight': 600 }, spec.mark));
   // vạch lúc nhập
   (spec.marks || []).forEach((mk) => {
     if (mk.step > maxStep) return;
@@ -81,8 +92,10 @@ function timelineChart(host, spec) {
       h('span', { class: 'tt-key', style: { background: color } }),
       h('strong', {}, fval(d.p50[i], ind)),
       h('span', { class: 'tt-s' }, name + ' · ' + fval(d.p10[i], ind) + ' đến ' + fval(d.p90[i], ind)));
-    tip.appendChild(row('Nhánh', r, COL.blue));
-    tip.appendChild(row('Gốc', b, COL.baseGrey));
+    tip.appendChild(row(spec.branchName || 'Nhánh', r, COL.blue));
+    tip.appendChild(row(spec.baseName || 'Mốc so', b, COL.baseGrey));
+    const rl = real.find((q) => q.step === steps[i]);
+    if (rl) tip.appendChild(h('div', { class: 'tt-r' }, h('span', { class: 'tt-key', style: { background: COL.ink } }), h('strong', {}, fval(rl.value, ind)), h('span', { class: 'tt-s' }, 'Số thật')));
     tip.hidden = false;
     const px = x(steps[i]);
     const tw = tip.offsetWidth;

@@ -239,13 +239,31 @@ def run() -> None:
     say("Tải xong. Danh sách nguồn ở data/raw/SOURCES.md.")
 
 
-def write_sources_md() -> None:
+def foreign_sections(existing: str, own_ids: set[str]) -> list[str]:
+    """Các mục `## <id>` trong SOURCES.md cũ do pipeline khác sở hữu (vd natural_earth do pipeline.globe ghi): giữ nguyên chữ.
+
+    Mục của mình (id trong own_ids) và mục "## Bỏ qua" được dựng lại; mọi mục khác được giữ, theo thứ tự cũ.
+    """
+    blocks, cur = [], None
+    for ln in existing.split("\n"):
+        if ln.startswith("## "):
+            cur = None if ln[3:].strip() in own_ids | {"Bỏ qua"} else [ln]
+            if cur is not None:
+                blocks.append(cur)
+        elif cur is not None:
+            cur.append(ln)
+    return ["\n".join(b).rstrip("\n") + "\n" for b in blocks]
+
+
+def write_sources_md(raw: Path | None = None, state: Path | None = None) -> None:
+    raw = raw or RAW
+    state = state or STATE
     by_src: dict[str, list[dict]] = {}
-    for f in sorted(STATE.glob("raw__*.done")):
+    for f in sorted(state.glob("raw__*.done")):
         d = json.loads(f.read_text(encoding="utf-8"))
         by_src.setdefault(d["source"], []).append(d)
     lines = ["# Nguồn dữ liệu thô", "",
-             "Mọi file tải bằng `python -m pipeline.build` (không đăng nhập). Ngày là ngày tải (UTC).", "",
+             "Mọi file tải bằng `python -m pipeline.build`, riêng Natural Earth (nước, tỉnh, thành phố) bằng `python -m pipeline.globe` (không đăng nhập). Ngày là ngày tải (UTC).", "",
              "**Niêm phong:** file thô của năm >= 2010 (TMF 2010-2019, HYDE 2010-2017, WorldPop 2010-2019, ESA CCI 2010-2019, CHIRPS và FAOSTAT sau 2009) "
              "là đầu vào của pipeline cho `data/sealed/`; không mở ra xem. Danh sách này chỉ ghi tên, dung lượng và sha256. Xem `data/sealed/README.md`.", "",
              "Phủ năm: TMF 1990-2019 (v1_2025); HYDE 3.2.1 1970, 1980, 1990, 2000-2017 (từng năm); WorldPop 1 km 2000-2019; ESA CCI land cover 1992-2019 "
@@ -259,13 +277,17 @@ def write_sources_md() -> None:
             for d in rows:
                 lines.append(f"| {d['file']} | {d['url']} | {d['at']} | {d['size']} | {d['sha256']} |")
             lines.append("")
+    spath = raw / "SOURCES.md"
+    old_text = spath.read_text(encoding="utf-8") if spath.exists() else ""
+    for blk in foreign_sections(old_text, {x["id"] for x in SOURCES}):
+        lines += blk.split("\n")
     lines += ["## Bỏ qua", "",
               "- HYDE 3.3: máy chủ geo.public.data.uu.nl đòi vượt bài kiểm tra bot; không giải bài kiểm tra, dùng HYDE 3.2.1 (DANS). File baseline.zip nặng 5,3 GB (hơn giới hạn 3 GB) nên không tải nguyên file; chỉ lấy 18 phần tử cần dùng bằng HTTP Range (khoảng 160 MB).",
               "- JRC TMF tải trực tiếp từ forobs.jrc.ec.europa.eu: lỗi chứng chỉ TLS; dùng bản sao COG (do Epoch đăng trên source.coop, trang mô tả nói giá trị điểm ảnh khớp JRC).",
               "- GPW v4 (cần tài khoản NASA Earthdata), IPUMS (cần đăng ký), Niên giám thống kê (PDF, tải tay): chưa lấy.",
               "- ESA CCI land cover qua CDS (cần tài khoản và khóa API): bỏ; dùng bản COG công khai trên Planetary Computer (token ẩn danh), cắt cửa sổ quanh vùng. Nếu muốn tải tay từ CDS: xem docs/DATA.md.",
               "- HYDE 2018-2019: HYDE 3.2.1 dừng ở 2017, không có số cho 2018-2019.", ""]
-    atomic_write_text(RAW / "SOURCES.md", "\n".join(lines))
+    atomic_write_text(spath, "\n".join(lines))
 
 
 if __name__ == "__main__":

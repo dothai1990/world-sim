@@ -30,7 +30,7 @@ interventions:          # danh sách thao tác, mỗi mục bắt đầu bằng 
 
 **Hai chế độ (SPEC D10):**
 - `verify` (kiểm chứng): thế giới bên ngoài **không dùng dữ liệu thật** sau năm bắt đầu. Giá thế giới,
-  viện trợ, cấm vận... đều do anh nhập. Biến nào chưa nhập thì máy giữ theo xu hướng trước đó,
+  viện trợ, cấm vận... đều do anh nhập. Biến nào chưa nhập thì máy giữ nguyên mức năm trước năm bắt đầu (phẳng, không ngoại suy),
   và bộ biên dịch sẽ nhắc trong mục "Cần biết".
 - `explore` (khám phá): thế giới bên ngoài chạy theo dữ liệu thật. Dễ dùng hơn, nhưng kết quả
   không còn là kiểm chứng sạch.
@@ -68,7 +68,7 @@ python compile.py --find "tay nguyen"
 
 ## 3. Danh sách biến (MVP)
 
-Xem đầy đủ bằng `python compile.py --vars`. File gốc: `input-compiler/catalog.yaml`.
+Xem đầy đủ bằng `python compile.py --vars`. File gốc: `input-compiler/catalog.yaml`. Mỗi biến có thể thêm khoá `help` (một câu nói thường, tuỳ chọn) để màn Nhập dùng làm lời chú; bộ biên dịch bỏ qua khoá này.
 
 | Nhóm | Biến | Tên | Tác động lên |
 |---|---|---|---|
@@ -152,7 +152,7 @@ Mã phiên bản: 60367fb47034
    12  1991-01  Viện trợ và vay ưu đãi         Khối SEV → Việt Nam        × 0.2
    ...
 Cần biết:
-  - Giá gạo thế giới chưa nhập, máy giữ theo xu hướng trước năm 1990.
+  - Giá gạo thế giới chưa nhập, máy giữ nguyên mức năm 1989.
 ```
 
 - **Mã phiên bản** là dấu vân tay của bộ đầu vào. Cùng đầu vào thì ra cùng mã, dù thứ tự các mục
@@ -174,3 +174,7 @@ Chưa biên dịch được, sửa các chỗ sau:
 - Chưa có thao tác đổi chính thể (ví dụ một nước tách ra hay biến mất sau năm bắt đầu).
 - Chưa có engine. Bộ biên dịch hiện mới kiểm tra và chuẩn hóa đầu vào. Biểu mẫu trên giao diện bản đồ
   sau này cũng sẽ sinh ra đúng file YAML dạng này.
+
+- SPEC D10 nói "giữ xu hướng trước đó", nhưng engine hiện chỉ giữ phẳng mức năm trước năm bắt đầu (`base_values`); chiếu xu hướng chưa làm. Lời nhắc "Cần biết" nói theo engine. Khi engine có xu hướng thật thì sửa lại lời nhắc ở `compile.py` và bảng "Thông số nhánh gốc".
+
+(Màn Nhập có nút "Theo lịch sử" điền sẵn mọi đòn bẩy đã có số thật và bảng "Thông số nhánh gốc": xem `docs/HISTORY-INPUTS.md`.)

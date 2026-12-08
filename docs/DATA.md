@@ -9,7 +9,7 @@ Dựng bằng một lệnh, chạy lại được sau khi bị ngắt (ghi nguy�
 ```
 
 Kết quả: `data/ref/` (bảng tham chiếu), `data/snapshots/REG.TAY_NGUYEN@1990…2010/` (457 ô 0,1°; **không có @2011…@2019**), `data/truth/` (số thật huấn luyện, tới 2009), `data/sealed/` (số thật 2010–2019, niêm phong).
-Nguồn, URL, ngày tải, giấy phép, sha256: `data/raw/SOURCES.md`.
+Nguồn, URL, ngày tải, giấy phép, sha256: `data/raw/SOURCES.md`. File này do nhiều pipeline ghi: `pipeline.build` dựng các mục của nó và giữ nguyên mục của pipeline khác (vd `natural_earth` của `pipeline.globe`, xem docs/GLOBE-DATA.md).
 
 Quy ước (hợp đồng §1): ảnh chụp `@Y` là trạng thái **01/01/Y**, chỉ dựng từ dữ liệu **tới hết Y−1**; `meta.json` ghi `variables.<biến>.source_year` (luôn < Y, có test). Ngoại lệ có chủ đích: rừng `@1990` ngoại suy lùi từ xu hướng TMF 1990–1995 (TMF không có 1989), nhãn `yellow`. Ranh giới tỉnh theo ngày 01/01/Y. Ô thuộc vùng nếu tâm ô nằm trong hợp của 5 tỉnh GADM 4.1 (đúng 4 tỉnh cũ năm 1990, 5 tỉnh từ 2004; vùng không đổi). `lat`, `lon` là góc tây-nam đã làm tròn 1 chữ số; khi tính lại `cell_id` bằng công thức hợp đồng nên cộng sai số nhỏ (1e-9) trước khi lấy floor.
 

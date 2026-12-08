@@ -310,7 +310,7 @@ def compile_input(doc, catalog, gaz):
         given = {r["var"] for r in recs}
         for var, spec in catalog["vars"].items():
             if spec["kind"] == "external" and spec["scope"] != "edge" and var not in given:
-                warnings.append(f"{spec['label']} chưa nhập, máy giữ theo xu hướng trước năm {year}.")
+                warnings.append(f"{spec['label']} chưa nhập, máy giữ nguyên mức năm {year - 1}.")
 
     # Ổn định: cùng bước thì giữ nguyên thứ tự trong file (scale rồi add khác add rồi scale).
     order = sorted(range(len(recs)), key=lambda j: (recs[j]["step"], j))

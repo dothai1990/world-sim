@@ -12,6 +12,9 @@ import helpers as H
 PAUSE_REASONS = ("branch", "spread")
 MAX_AUTO_RESUME = 30
 GENERIC_RUN_ERROR = "Máy không chạy được đầu vào này, hãy kiểm tra lại các dòng đã nhập."
+COMMIT_ERROR = "Chạy xong nhưng chưa ghi được vào Bài. Lần mở máy sau sẽ ghi lại."
+COMMIT_TRIES = 3
+COMMIT_DELAY = 0.2
 _PROGRESS = re.compile(r"^\s*Đã chạy tới tháng (\d+) \(tháng")
 _OUT = re.compile(r"Kết quả ở:\s*(.+)")
 _TECH = re.compile(r"--|compile\.py|\.npz|Traceback|Error|File \"|Exception")
@@ -48,9 +51,9 @@ class Job:
         self.kind = kind
         self.label = label
         self.state = "running"       # running | paused | done | error
-        self.phase = ""              # base | branch | compare
+        self.phase = ""              # branch | compare
         self.phase_text = "Đang chuẩn bị"
-        self.phases = ["base", "branch", "compare"]
+        self.phases = ["branch", "compare"]      # tuỳ tham số lần chạy (xem JobManager.start)
         self.fraction = 0.0          # 0-1 trong pha hiện tại
         self.detail = ""
         self.t0 = time.time()
@@ -58,6 +61,7 @@ class Job:
         self.error = None
         self.result = {}
         self.cancel = False
+        self.committed = False       # đã ghi vào Bài: từ đây lệnh huỷ không còn tác dụng (nhánh đã được tạo)
         self.proc = None
         self.lines = []
 
@@ -66,7 +70,7 @@ class Job:
         done = self.state in ("done", "paused")
         overall = 1.0 if done else min(0.99, (i + self.fraction) / len(self.phases))
         return {"id": self.id, "kind": self.kind, "label": self.label, "state": self.state, "phase": self.phase,
-                "text": self.phase_text, "detail": self.detail, "progress": round(overall, 3),
+                "text": self.phase_text, "detail": self.detail, "progress": round(overall, 3), "phases": list(self.phases),
                 "elapsed": round((self.t1 or time.time()) - self.t0, 1), "error": self.error, "result": self.result}
 
 
@@ -89,6 +93,8 @@ class JobManager:
             j = self.jobs.get(job_id)
         if j is None:
             raise H.UiError("Không thấy lần chạy này.", 404)
+        if j.committed or j.state != "running":       # đã ghi vào Bài thì để chạy nốt, không báo huỷ một nhánh đã có
+            return j.to_dict()
         j.cancel = True
         p = j.proc
         if p is not None:
@@ -102,13 +108,21 @@ class JobManager:
         with self.lock:
             return any(j.state == "running" for j in self.jobs.values())
 
-    def start(self, params, wait=False):
-        """params: snapshot_id, mode, runs, until, branch_compiled, base_compiled(optional), form, yaml, from_run(optional).
-        Chỉ cho một lần chạy tại một thời điểm."""
+    def start(self, params, wait=False, before=None):
+        """params: snapshot_id, mode, runs, until, branch_compiled, base_compiled(optional), form, yaml, from_run(optional),
+        fork_run/fork_step(optional), on_commit(optional), pending(optional {bai, branch}). Chỉ cho một lần chạy tại một thời điểm.
+        `before` (nếu có) chạy sau khi đã giữ được chỗ chạy và trước khi có lần chạy: lỗi ở đó thì không có lần chạy nào
+        (dùng để tạo Bài đúng lúc còn chỗ, không để lại Bài trống)."""
         j = Job("continue" if params.get("from_run") else "run", params.get("label", ""))
+        if params.get("no_base"):
+            j.phases = ["branch"]                       # nhánh Tái hiện: không có lần chạy gốc và không so sánh
+        elif params.get("base_run"):
+            j.phases = ["branch", "compare"]            # so với đầu Tái hiện có sẵn
         with self.lock:
             if any(x.state == "running" for x in self.jobs.values()):
                 raise H.UiError("Đang có một lần chạy khác, hãy đợi nó xong.", 409)
+            if before is not None:
+                before()
             self.jobs[j.id] = j
         t = threading.Thread(target=self._guard, args=(j, params), daemon=True)
         t.start()
@@ -133,8 +147,34 @@ class JobManager:
             job.proc = None
 
     # ------------------------------------------------------------- việc chính
-    def _set(self, job, phase, text, fraction=0.0, detail=""):
+    def _commit(self, job, p, base_rid, branch_rid):
+        """Ghi lần chạy vào Bài (nếu yêu cầu có on_commit). Huỷ được đến lúc này; sau khi ghi xong thì không huỷ nữa.
+        Lỗi ghi không làm hỏng lần chạy đã xong: thử lại vài lần ngắn, vẫn lỗi thì trả `commit_error` (dấu `bai_pending` trong
+        runmeta để `ui.bai migrate` đưa lần chạy vào đúng Bài và nhánh lần sau)."""
+        hook = p.get("on_commit")
+        if not hook:
+            return {}
         if job.cancel:
+            raise Cancelled()
+        run_id = branch_rid or base_rid
+        pend = p.get("pending")
+        if pend and pend.get("bai"):
+            try:
+                H.write_meta(run_id, {"bai_pending": pend})
+            except Exception:
+                H.LOG.exception("Không ghi được dấu chờ vào Bài cho %s", run_id)
+        for i in range(COMMIT_TRIES):
+            try:
+                out = hook(base_rid, branch_rid) or {}
+                job.committed = True
+                return out
+            except Exception:
+                H.LOG.exception("Không ghi được lần chạy vào Bài (lần %d)", i + 1)
+                time.sleep(COMMIT_DELAY * (i + 1))
+        return {"commit_error": COMMIT_ERROR}
+
+    def _set(self, job, phase, text, fraction=0.0, detail=""):
+        if job.cancel and not job.committed:
             raise Cancelled()
         job.phase, job.phase_text, job.fraction, job.detail = phase, text, fraction, detail
 
@@ -170,40 +210,32 @@ class JobManager:
         job.fraction = 1.0
         return Path(out["dir"]).name
 
-    def _ensure_base(self, job, p):
-        """Đảm bảo nhánh gốc chạy tới `until`: dùng lại nếu có, chạy tiếp nếu dừng sớm, chạy mới nếu chưa có."""
-        snap, runs, until = p["snapshot_id"], p["runs"], p["until"]
-        compiled = p["base_compiled"]
-        compiled_json = H.read_json(H.ROOT / compiled) if (H.ROOT / compiled).exists() else None
-        rid = H.expected_run_id(compiled_json, snap, runs) if compiled_json else None
-        summ = H.read_summary(rid) if rid else None
-        label = "Nhánh gốc"
-        if summ and summ.get("stop_step", 0) >= until:
-            self._set(job, "base", f"{label}: dùng lại kết quả có sẵn", 1.0)
-            return rid
+    def _run_through(self, job, phase, label, compiled, runs, until, cur=None):
+        """Chạy engine tới `until`, tự chạy tiếp qua các điểm dừng (D8) bằng checkpoint; `cur` là lần chạy dở dang có sẵn (nếu có)."""
         n = 0
-        cur = rid if summ else None
         while True:
             if cur and (H.run_dir(cur) / "checkpoint.npz").exists() and (H.read_summary(cur) or {}).get("stop_step", 0) < until:
-                cur = self._engine(job, "base", f"{label}: đang chạy tiếp", compiled, runs, until,
-                                   resume=f"runs/{cur}/checkpoint.npz")
+                cur = self._engine(job, phase, f"{label}: đang chạy tiếp", compiled, runs, until, resume=f"runs/{cur}/checkpoint.npz")
             else:
-                cur = self._engine(job, "base", f"{label}: đang chạy", compiled, runs, until)
+                cur = self._engine(job, phase, f"{label}: đang chạy", compiled, runs, until)
             s = H.read_summary(cur) or {}
             n += 1
             if s.get("stop_reason") not in PAUSE_REASONS or s.get("stop_step", 0) >= until:
-                break
+                return cur
             if n >= MAX_AUTO_RESUME:
-                raise JobError(f"Nhánh gốc chỉ chạy được tới {H.month_label(s.get('stop_step', 0), (s.get('snapshot') or {}).get('year', 0))}, "
+                raise JobError(f"{label} chỉ chạy được tới {H.month_label(s.get('stop_step', 0), (s.get('snapshot') or {}).get('year', 0))}, "
                                "chạy tiếp nhiều lần vẫn dừng.")
-        H.write_meta(cur, {"kind": "base", "compiled": compiled, "created": time.time()})
-        return cur
 
     def _work(self, job, p):
         until = int(p["until"])
-        # 1. nhánh gốc
-        self._set(job, "base", "Nhánh gốc: đang chuẩn bị")
-        base_rid = self._ensure_base(job, p)
+        # 1. lần chạy để so: không có (nhánh Tái hiện) hoặc đầu Tái hiện có sẵn
+        base_rid = None
+        if p.get("no_base"):
+            pass
+        elif p.get("base_run"):
+            base_rid = H.check_id(p["base_run"])
+        else:
+            raise JobError("Chưa có Tái hiện để so, hãy chạy Tái hiện trước.")
         # 2. nhánh
         compiled = p["branch_compiled"]
         branch_rid = None
@@ -214,26 +246,34 @@ class JobManager:
             cj = H.read_json(H.ROOT / compiled)
             rid = H.expected_run_id(cj, p["snapshot_id"], p["runs"])
             s0 = H.read_summary(rid) if rid else None
-            if s0 and (s0.get("stop_step", 0) >= until or s0.get("stop_reason") in PAUSE_REASONS):
+            if s0 and (s0.get("stop_step", 0) >= until or (not p.get("no_base") and s0.get("stop_reason") in PAUSE_REASONS)):
                 self._set(job, "branch", "Nhánh: dùng lại kết quả có sẵn", 1.0)
                 branch_rid = rid
+        if branch_rid is None and p.get("no_base"):       # nhánh Tái hiện: chạy liền một mạch tới năm cuối, tự qua điểm dừng
+            cj = H.read_json(H.ROOT / compiled)
+            rid = H.expected_run_id(cj, p["snapshot_id"], p["runs"])
+            branch_rid = self._run_through(job, "branch", "Tái hiện", compiled, p["runs"], until, rid if rid and H.read_summary(rid) else None)
         if branch_rid is None:
             branch_rid = self._engine(job, "branch", "Nhánh: đang chạy", compiled, p["runs"], until, resume=resume)
         # chạy tiếp ngay trong thư mục cũ thì không ghi dòng dõi (một lần chạy không là con của chính nó)
         parent = p.get("from_run") if p.get("from_run") != branch_rid else None
-        H.write_meta(branch_rid, {"kind": "branch", "base_run": base_rid, "from_run": parent,
+        if parent is None and p.get("fork_run") and p.get("fork_run") != branch_rid:     # nhánh rẽ: ghi cha và tháng rẽ để chuyển dữ liệu dựng lại đúng
+            parent = p["fork_run"]
+        H.write_meta(branch_rid, {"kind": "branch", "base_run": base_rid, "from_run": parent, "fork_step": p.get("fork_step"),
                                   "compiled": compiled, "yaml": p.get("yaml_path"), "form": p.get("form"),
                                   "created": time.time()})
         s = H.read_summary(branch_rid) or {}
         res = {"base_run": base_rid, "branch_run": branch_rid, "until": until, "snapshot_id": p["snapshot_id"],
                "unused": sorted({H.var_label(u["var"]) for u in s.get("unused_levers", [])}), "paused": None,
-               "compare_error": None}
-        # 3. so sánh
-        self._set(job, "compare", "Đang so sánh hai nhánh")
-        try:
-            H.get_compare(base_rid, branch_rid, force=True)
-        except H.UiError as e:
-            res["compare_error"] = e.message
+               "compare_error": None, "history": bool(p.get("no_base"))}
+        res.update(self._commit(job, p, base_rid, branch_rid))
+        # 3. so sánh với lần chạy để so (nhánh Tái hiện so với số thật ở phần "So với thực tế", không qua đây)
+        if base_rid:
+            self._set(job, "compare", "Đang so sánh hai nhánh")
+            try:
+                H.get_compare(base_rid, branch_rid, force=True)
+            except H.UiError as e:
+                res["compare_error"] = e.message
         job.fraction = 1.0
         if s.get("stop_reason") in PAUSE_REASONS and s.get("stop_step", 0) < until:
             res["paused"] = pause_info(s, branch_rid)

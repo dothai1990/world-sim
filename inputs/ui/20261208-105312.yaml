@@ -1,0 +1,13 @@
+schema: wsim-input/0.1
+mode: verify
+start:
+  region: Tây Nguyên
+  year: 1991
+
+interventions:
+  - t: 1991-07
+    target: Thế giới
+    var: price.coffee
+    op: series
+    value: {1991-07: 1.0708, 1992-07: 0.94, 1993-07: 1.1583}
+    interp: linear

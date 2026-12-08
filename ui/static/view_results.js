@@ -7,7 +7,75 @@ function stopText(r) {
 }
 
 function secTitle(text, sub) {
-  return h('div', {}, h('h2', {}, text), sub ? h('div', { class: 'muted' }, sub) : null);
+  return h('div', {}, h('h2', {}, text, devMark()), sub ? h('div', { class: 'muted' }, sub) : null);
+}
+
+/* Bảng điểm "So với thực tế" của một lần chạy (score.json qua /api/score) vào một khung */
+function renderScore(body, runId) {
+  clear(body).appendChild(h('div', { class: 'loading' }, h('span', { class: 'spinner' }), ' Đang tải'));
+  return api('/api/score?run=' + encodeURIComponent(runId)).then((s) => {
+    clear(body);
+    s.sections.forEach((sec) => {
+      const box = h('section', { class: 'sec score-sec' }, h('h2', {}, sec.title, devMark()));
+      sec.tables.forEach((t) => {
+        if (t.caption) box.appendChild(h('h3', {}, t.caption));
+        box.appendChild(h('div', { class: 'tbl-wrap card' }, h('table', { class: 'tbl' },
+          h('thead', {}, h('tr', {}, t.head.map((x) => h('th', {}, x)))),
+          h('tbody', {}, t.rows.map((r) => h('tr', {}, r.map((x, k) => h('td', { class: k > 1 ? 'num' : '' }, x))))))));
+      });
+      if (!sec.tables.length) box.appendChild(h('div', { class: 'muted' }, s.events || '—'));
+      body.appendChild(box);
+    });
+    if (!s.sections.length) body.appendChild(h('div', { class: 'muted' }, '—'));
+  }).catch((e) => { clear(body).appendChild(h('div', { class: 'msg error' }, e.message)); });
+}
+
+/* Số thật của một chỉ số thành [{step, value}] (bước = cuối năm, như bộ chấm); năm đang niêm phong không có số nên bị bỏ */
+function realPoints(md, v, startYear) {
+  const t = md && md.targets.find((x) => x.var === v);
+  return t && t.has_data ? t.points.filter((p) => !p.holdout && p.value !== null).map((p) => ({ step: (p.year - startYear + 1) * 12, value: p.value })) : [];
+}
+
+/* Kết quả của nhánh Tái hiện: so với số thật (D18b). Không có lần chạy để so nên không đi qua /api/compare. */
+async function viewVsReal(page, bd, md, branchId) {
+  const brn = bd && bd.branches.find((b) => b.head === branchId);
+  const run = brn && brn.run;
+  const startYear = run ? run.year : (bd ? bd.bai.start_year : 0);
+  page.appendChild(h('div', { class: 'head-row' }, h('div', {}, h('h1', { style: { fontSize: '20px' } }, 'Kết quả'),
+    h('div', {}, h('strong', {}, 'Nhánh: '), brn ? brn.name : HISTORY_NAME), h('div', { class: 'muted' }, 'So với: ' + MAIN_NAME))));
+  if (devOn() && S.passBlock) page.appendChild(h('div', { class: 'msg warn' }, 'Mô hình chưa pass. Số của mô hình chỉ để xây và thử.'));
+  const grid = h('div', { class: 'charts' });
+  const secs = h('section', { class: 'sec' }, secTitle('Theo thời gian', 'Mô hình so với số thật'),
+    h('div', { class: 'lgd' }, h('span', {}, h('i', { style: { background: COL.blue } }), HISTORY_NAME), h('span', {}, h('i', { style: { background: COL.baseGrey } }), 'Số thật')), grid);
+  page.appendChild(secs);
+  const scoreBox = h('div', {});
+  page.appendChild(scoreBox);
+  const todo = [];
+  (md ? md.targets : []).filter((t) => t.has_data).forEach((t) => {
+    const host = h('div', { class: 'host' });
+    grid.appendChild(h('div', { class: 'chartcard' }, h('h3', {}, t.label + (t.unit && !/^0[–-]1/.test(t.unit) ? ` (${t.unit})` : ''), devMark()), host));
+    todo.push([t, host]);
+  });
+  if (!todo.length) grid.appendChild(h('div', { class: 'muted' }, '—'));
+  for (const [t, host] of todo) {
+    try {
+      const d = await api(`/api/series?run=${encodeURIComponent(branchId)}&var=${encodeURIComponent(t.var)}&level=region`);
+      const real = realPoints(md, t.var, startYear).filter((r) => d.steps.includes(r.step));
+      if (!real.length) { host.appendChild(h('div', { class: 'muted' }, '—')); continue; }
+      const at = (arr, st) => arr[d.steps.indexOf(st)];
+      const steps = real.map((r) => r.step);
+      const frac = /^0[–-]1/.test(t.unit || '');
+      const col = (arr) => steps.map((st) => at(arr, st));
+      const flat = steps.map((st) => real.find((r) => r.step === st).value);
+      requestAnimationFrame(() => timelineChart(host, { steps, base: { p10: flat, p50: flat, p90: flat }, branch: { p10: col(d.p10), p50: col(d.p50), p90: col(d.p90) },
+        startYear, ind: { kind: frac ? 'fraction' : 'count', internal: false }, label: t.label, baseName: 'Số thật', branchName: HISTORY_NAME, height: 210,
+        mark: devOn() && S.passBlock ? 'mô hình chưa pass' : '' }));
+    } catch (e) { host.appendChild(h('div', { class: 'muted' }, e.message)); }
+  }
+  scoreBox.appendChild(h('h2', {}, 'So với thực tế'));
+  const inner = h('div', {});
+  scoreBox.appendChild(inner);
+  renderScore(inner, branchId);
 }
 
 function nodeLabel(n) {
@@ -19,15 +87,22 @@ function chip(text, yes) { return h('span', { class: 'chip' + (yes ? ' yes' : ''
 
 async function viewResults(main, baseId, branchId) {
   if (!baseId || !branchId) {
-    if (S.last && S.last.base) { location.hash = `#/ket-qua/${S.last.base}/${S.last.branch}`; return; }
-    location.hash = '#/nhanh'; return;
+    if (S.last && S.last.bai === S.bai && S.last.base) { location.hash = bhash(`/ket-qua/${S.last.base}/${S.last.branch}`); return; }
+    location.hash = bhash('/nhanh'); return;
   }
-  S.last = { base: baseId, branch: branchId }; saveState(); drawNav('ket-qua');
+  S.last = { bai: S.bai, base: baseId, branch: branchId }; saveState(); drawNav('ket-qua');
   const page = h('div', { class: 'page' });
   main.appendChild(page);
   page.appendChild(h('div', { class: 'loading' }, h('span', { class: 'spinner' }), ' Đang tải'));
-  const c = await api(`/api/compare?base=${encodeURIComponent(baseId)}&branch=${encodeURIComponent(branchId)}`);
+  const vsReal = baseId === 'main';                                        // nhánh Tái hiện so với số thật
+  const [c, bd, md] = await Promise.all([vsReal ? Promise.resolve(null) : api(`/api/compare?base=${encodeURIComponent(baseId)}&branch=${encodeURIComponent(branchId)}`),
+    api('/api/bai/' + encodeURIComponent(S.bai)).catch(() => null), api('/api/bai/' + encodeURIComponent(S.bai) + '/main').catch(() => null)]);
+  if (bd) S.passBlock = !!bd.pass_block;
   clear(page);
+  if (vsReal) { await viewVsReal(page, bd, md, branchId); return; }
+  const brn = bd && bd.branches.find((b) => b.head === branchId);          // tên nhánh trong Bài đang mở
+  const bsn = bd && bd.branches.find((b) => b.head === baseId);
+  const BL = bsn ? bsn.name : 'Mốc so';
 
   const U = c.ui;
   const units = c.unrest.units;
@@ -38,8 +113,8 @@ async function viewResults(main, baseId, branchId) {
   const info = h('div', {},
     h('div', { class: 'muted' }, [`${U.branch.place} · bắt đầu ${U.start_year}`, `${U.branch.runs} lần chạy`, `so tới cuối năm ${c.last_year}`,
       U.branch.stop_reason !== 'until' ? 'Nhánh ' + stopText(U.branch).toLowerCase() : null].filter(Boolean).join(' · ')),
-    h('div', { title: U.branch.id }, h('strong', {}, 'Nhánh: '), U.branch.desc),
-    h('div', { class: 'muted', title: U.base.id }, 'Gốc: ' + U.base.desc));
+    h('div', {}, h('strong', {}, 'Nhánh: '), brn ? brn.name : U.branch.desc),
+    h('div', { class: 'muted' }, 'So với: ' + BL));
   const tabs = h('div', { class: 'seg', role: 'group', 'aria-label': 'Phần' });
   const body = h('div', { style: { display: 'flex', flexDirection: 'column', gap: '22px' } });
   const drawTabs = () => {
@@ -48,6 +123,7 @@ async function viewResults(main, baseId, branchId) {
       h('button', { type: 'button', 'aria-pressed': tab === k ? 'true' : 'false', onclick: () => { tab = k; drawTabs(); drawBody(); } }, t)));
   };
   page.appendChild(h('div', { class: 'head-row' }, h('div', {}, h('h1', { style: { fontSize: '20px' } }, 'Kết quả'), info), h('div', { class: 'grow' }), tabs));
+  if (devOn() && S.passBlock) page.appendChild(h('div', { class: 'msg warn' }, 'Mô hình chưa pass. Mọi số trên trang này chỉ để xây và thử.'));
   if (U.unused && U.unused.length) page.appendChild(h('div', { class: 'msg warn' }, 'Máy chưa tính được: ' + U.unused.join(', ') + '.'));
   page.appendChild(body);
 
@@ -70,13 +146,13 @@ async function viewResults(main, baseId, branchId) {
       const L = d.last, f = { kind: ind.kind, internal: ind.internal };
       const weak = !(L.consistent && L.significant);
       grid.appendChild(h('div', { class: 'icard' + (weak ? ' weak' : '') },
-        h('div', { class: 't' }, h('b', {}, lbl(ind)), ind.internal ? h('span', { class: 'tag internal' }, 'Nội bộ') : null),
+        h('div', { class: 't' }, h('b', {}, lbl(ind)), ind.internal ? h('span', { class: 'tag internal' }, 'Nội bộ') : null, devMark()),
         h('div', { class: 'delta' }, fdelta(L.d_p50, f), ind.kind === 'count' ? h('small', {}, ind.unit) : null),
-        h('div', { class: 'row' }, h('span', {}, `Gốc ${fval(L.base_p50, f)}`), h('span', {}, `Nhánh ${fval(L.branch_p50, f)}`)),
+        h('div', { class: 'row' }, h('span', {}, `${BL} ${fval(L.base_p50, f)}`), h('span', {}, `Nhánh ${fval(L.branch_p50, f)}`)),
         h('div', { class: 'row' }, h('span', {}, 'Khoảng 10–90%'), h('span', {}, `${fdelta(L.d_p10, f)} đến ${fdelta(L.d_p90, f)}`)),
         h('div', { class: 'chips' }, chip(`Cùng chiều ${L.same}/${L.n}`, L.consistent), chip(L.significant ? 'Đáng kể' : 'Không đáng kể', L.significant))));
     });
-    return h('section', { class: 'sec', id: 'sec-tacdong' }, secTitle('Tác động', 'Cuối năm ' + last + ', nhánh so với gốc'), grid);
+    return h('section', { class: 'sec', id: 'sec-tacdong' }, secTitle('Tác động', `Cuối năm ${last}, nhánh so với ${BL}`), grid);
   }
 
   function yearTable(ind) {
@@ -84,7 +160,7 @@ async function viewResults(main, baseId, branchId) {
     const f = { kind: ind.kind, internal: ind.internal };
     return h('details', { class: 'fold' }, h('summary', {}, 'Bảng theo năm'),
       h('div', { class: 'tbl-wrap' }, h('table', { class: 'tbl' },
-        h('thead', {}, h('tr', {}, ['Năm', 'Gốc', 'Nhánh', 'Chênh lệch', 'Cùng chiều', 'Đáng kể'].map((t) => h('th', {}, t)))),
+        h('thead', {}, h('tr', {}, ['Năm', BL, 'Nhánh', 'Chênh lệch', 'Cùng chiều', 'Đáng kể'].map((t) => h('th', {}, t)))),
         h('tbody', {}, d.years.map((y) => h('tr', {},
           h('td', {}, String(c.start_year + y.year_index - 1)),
           h('td', { class: 'num' }, fval(y.base_p50, f)), h('td', { class: 'num' }, fval(y.branch_p50, f)),
@@ -94,7 +170,8 @@ async function viewResults(main, baseId, branchId) {
   function secTimeline() {
     const grid = h('div', { class: 'charts' });
     const legend = h('div', { class: 'lgd' },
-      h('span', {}, h('i', { style: { background: COL.blue } }), 'Nhánh'), h('span', {}, h('i', { style: { background: COL.baseGrey } }), 'Gốc'),
+      h('span', {}, h('i', { style: { background: COL.blue } }), 'Nhánh'), h('span', {}, h('i', { style: { background: COL.baseGrey } }), BL),
+      h('span', {}, h('i', { style: { background: COL.ink } }), 'Số thật'),
       h('span', {}, h('i', { class: 'band', style: { background: COL.ink2 } }), 'Dải 10–90%'),
       marks.length ? h('span', {}, '▾ Lúc nhập: ' + marks.map((m) => `${m.var_label}, ${monthShort(m.step, c.start_year)}`).join(' · ')) : null);
     const hosts = [];
@@ -103,13 +180,14 @@ async function viewResults(main, baseId, branchId) {
       const data = scope === 'region' ? tl.region : tl.provinces[scope];
       if (!data || !ind) return;
       const host = h('div', { class: 'host' });
-      grid.appendChild(h('div', { class: 'chartcard' }, h('h3', {}, lbl(ind) + (ind.kind === 'count' && ind.unit ? ` (${ind.unit})` : ''),
+      grid.appendChild(h('div', { class: 'chartcard' }, h('h3', {}, lbl(ind) + (ind.kind === 'count' && ind.unit ? ` (${ind.unit})` : ''), devMark(),
         c.widened_bands === false ? [' ', h('span', { class: 'tag raw', title: 'Khoảng này thường hẹp hơn thực tế' }, 'dải chưa hiệu chỉnh')] : null), host, yearTable(ind)));
       hosts.push([host, tl, data, ind]);
     });
     const sec = h('section', { class: 'sec', id: 'sec-thoigian' }, secTitle('Theo thời gian'), legend, grid);
     requestAnimationFrame(() => hosts.forEach(([host, tl, data, ind]) => timelineChart(host, {
-      steps: tl.steps, base: data.base, branch: data.branch, startYear: c.start_year, ind, label: lbl(ind),
+      steps: tl.steps, base: data.base, branch: data.branch, startYear: c.start_year, ind, label: lbl(ind), baseName: BL, branchName: 'Nhánh',
+      real: scope === 'region' ? realPoints(md, tl.var, c.start_year) : [], mark: devOn() && S.passBlock ? 'mô hình chưa pass' : '',
       marks: marks.map((m) => ({ step: m.step, label: `${m.var_label}: ${m.op} (${monthLabel(m.step, c.start_year)})` })), maxStep: c.common_step, height: 210,
     })));
     return sec;
@@ -230,7 +308,7 @@ async function viewResults(main, baseId, branchId) {
     sec.appendChild(h('div', { class: 'card' }, host));
     sec.appendChild(h('details', { class: 'fold' }, h('summary', {}, 'Bảng số'),
       h('div', { class: 'tbl-wrap' }, h('table', { class: 'tbl' },
-        h('thead', {}, h('tr', {}, ['Nhóm', 'Gốc', 'Nhánh', 'Chênh lệch', 'Cùng chiều', 'Rõ ràng'].map((t) => h('th', {}, t)))),
+        h('thead', {}, h('tr', {}, ['Nhóm', BL, 'Nhánh', 'Chênh lệch', 'Cùng chiều', 'Rõ ràng'].map((t) => h('th', {}, t)))),
         h('tbody', {}, tbl.map((r) => h('tr', {}, r.map((x, k) => h('td', { class: k ? 'num' : '' }, x)))))))));
     requestAnimationFrame(() => deltaBars(host, rows, { aria: 'Chênh lệch số dân theo dân tộc' }));
     return sec;
@@ -240,8 +318,8 @@ async function viewResults(main, baseId, branchId) {
     const u = c.unrest;
     const key = scope === 'region' ? 'REGION' : scope;
     const sec = h('section', { class: 'sec', id: 'sec-batoan' }, secTitle('Rủi ro bất ổn', 'Tỷ lệ lần chạy có ít nhất một vụ bất ổn trong năm'));
-    const head = ['Năm', 'Gốc', 'Nhánh', 'Thêm', 'Bớt'];
-    if (u.has_hazard) head.push('Nguy cơ mỗi tháng, gốc → nhánh', 'Cùng chiều');
+    const head = ['Năm', BL, 'Nhánh', 'Thêm', 'Bớt'];
+    if (u.has_hazard) head.push('Nguy cơ mỗi tháng, mốc so → nhánh', 'Cùng chiều');
     const n = c.runs;
     const body = u.years.map((y) => {
       const r = [String(c.start_year + y.year_index), pct(y.base[key], 0), pct(y.branch[key], 0), `${y.more[key]}/${n}`, `${y.fewer[key]}/${n}`];
@@ -254,24 +332,7 @@ async function viewResults(main, baseId, branchId) {
     return sec;
   }
 
-  function drawScore() {
-    clear(body).appendChild(h('div', { class: 'loading' }, h('span', { class: 'spinner' }), ' Đang tải'));
-    api('/api/score?run=' + encodeURIComponent(branchId)).then((s) => {
-      clear(body);
-      s.sections.forEach((sec) => {
-        const box = h('section', { class: 'sec score-sec' }, h('h2', {}, sec.title));
-        sec.tables.forEach((t) => {
-          if (t.caption) box.appendChild(h('h3', {}, t.caption));
-          box.appendChild(h('div', { class: 'tbl-wrap card' }, h('table', { class: 'tbl' },
-            h('thead', {}, h('tr', {}, t.head.map((x) => h('th', {}, x)))),
-            h('tbody', {}, t.rows.map((r) => h('tr', {}, r.map((x, k) => h('td', { class: k > 1 ? 'num' : '' }, x))))))));
-        });
-        if (!sec.tables.length) box.appendChild(h('div', { class: 'muted' }, s.events || '—'));
-        body.appendChild(box);
-      });
-      if (!s.sections.length) body.appendChild(h('div', { class: 'muted' }, '—'));
-    }).catch((e) => { clear(body).appendChild(h('div', { class: 'msg error' }, e.message)); });
-  }
+  function drawScore() { renderScore(body, branchId); }
 
   function drawImpact() {
     clear(body);

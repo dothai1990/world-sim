@@ -179,3 +179,22 @@ Lỗ hổng cũ (L4): guard của `peek.py` chỉ đếm dòng nhật ký có `"
 - **Niêm phong.** Số thật 2010–2019 nằm ở `data/sealed/truth/` (do pipeline ghi); `calibration/sealed.yaml` (`sealed_from: 2010`). Chỉ `peek.py` đọc kho này (test grep toàn bộ engine, scoring, compare, ui, input-compiler và phần còn lại của calibration; chỉ cho phép `sealed_from`/`sealed_to`/`sealed.yaml` ở nơi cần biết năm khoá). `scoring.score` từ chối chấm lần chạy có năm ≥ `sealed_from`. `heldout --which test` bị từ chối.
 - **Bảng huấn luyện qua `truthguard`** (cutoff = `TEST_START`, bỏ cả dòng nội suy có `anchor_hi` ≥ 1999): người phát triển không còn thấy số HYDE 1991–1998 nội suy mang mốc 2000. Hệ quả: số dân và đất canh tác không còn dòng nào trong bảng huấn luyện (trước đây chỉ để báo cáo).
 - Chưa làm: thay đổi cấu trúc mô hình (nhập cư cần lực làm giảm dòng, số dân), hiệu chỉnh lại với dữ liệu 1999–2005 làm huấn luyện, lưới nhiễu mới, đăng ký trước. Thứ tự: sửa cấu trúc → hiệu chỉnh lại (lưới `NOISE_GRID` mới) → `finalize` → `python -m calibration.preregister` → `python -m calibration.peek --start 2010 --end 2019` (một lần).
+
+## 11a. File pass `calibration/pass/<pack>/<region>.json` (SPEC D18b, D18c; đặc tả, chưa có bản ghi nào)
+
+**Chỉ `calibration/peek.py` được ghi file này** (ngay sau khi chấm phần kiểm tra giữ lại và ghi dòng `result` vào nhật ký `peeks.jsonl`, theo cùng cách ghi nguyên tử). Phần giao diện chỉ đọc (`ui/realdata.py`). Đây là bản đặc tả; chưa chạy `peek` nên chưa có file nào và mọi mô hình đang ở trạng thái chờ.
+
+```
+{"pack": "tay-nguyen-ca-phe", "region": "REG.TAY_NGUYEN", "model_fingerprint": "<dấu vân tay mô hình lúc chấm>",
+ "targets": {"<mã biến>": {"train": "pass|fail|null", "joint": "pass|fail|null", "holdout": "pass|fail|null",
+                           "threshold": 0.05, "metric": "<tên số đo>", "baselines_beaten": true, "attempts": 1, "ts": <thời điểm>}},
+ "overall": "pass|fail|pending"}
+```
+- `train`: mục tiêu (một mô hình train riêng, các mục tiêu khác lấy số thật làm đầu vào) đã đạt ngưỡng ở mọi năm trước phần niêm phong, chạy liền một mạch từ năm bắt đầu. `joint`: đạt khi chạy chung mọi mục tiêu. `holdout`: kết quả chấm phần niêm phong (đúng một lần theo D21: 5 năm mới nhất có số liệu); đây là khoá dữ liệu của file, không phải tên kho. Ba giai đoạn theo thứ tự `train`, `joint`, `holdout` (`realdata.STAGES`). Ghi `null` nếu chưa tới giai đoạn.
+- `threshold` = max(5%, độ lệch giữa các nguồn số liệu của mục tiêu), đã đăng ký trước (`preregister.yaml`); `metric` mô tả số đo (ví dụ "sai số mức"); `baselines_beaten` = tốt hơn rõ rệt cả hai cách đoán ngây thơ (giữ nguyên, kéo theo xu hướng cũ); `attempts` = số lần chấm đã ghi cho mục tiêu này (kể cả trượt); `ts` = thời điểm lần chấm gần nhất.
+- **File phải liệt kê đủ mọi mục tiêu của Bài** (`bai.json.targets`; mặc định là danh sách chỉ số trong `compare/indicators.yaml`). Mục tiêu nào không có trong file coi như chưa chấm: Bài đó ở trạng thái `pending`, dù các mục tiêu còn lại đã pass.
+- `overall`: `pass` khi MỌI mục tiêu có `train`, `joint`, `holdout` đều `pass` và `baselines_beaten`; `fail` khi có mục tiêu `holdout = fail` (phần niêm phong đó coi như đã dùng, chờ cửa sổ mới, D21); còn lại `pending`. `peek` phải ghi `overall` đúng như công thức này, tính trên các mục tiêu có trong file; người đọc (`ui/realdata.py::read_pass`) không tin `overall` của file mà tính lại trên các mục tiêu của Bài (`compute_overall(targets, target_ids)`), và coi file có `overall` lệch với chính các mục tiêu của nó là hỏng (chờ).
+- `holdout = pass` chỉ hợp lệ khi `train` và `joint` đã `pass` và `baselines_beaten: true`.
+- **Hiệu lực theo dấu vân tay.** Pass chỉ có hiệu lực khi `model_fingerprint` của file và dấu vân tay mô hình hiện tại (`H.fingerprint()`) đều có (không `null`, không rỗng) và bằng nhau. Không thì `overall` thành `pending`, `stale: true` và `reason` = "Mô hình đã đổi, cần chấm lại." (kết quả `GET /api/pass`).
+- Mỗi mục tiêu trong kết quả `GET /api/pass` mang thêm `label` (tên chỉ số) và `mark` ("đạt" | "trượt" | "chưa"; "đạt" khi qua cả ba giai đoạn và thắng hai cách đoán ngây thơ, "trượt" khi `holdout = fail`); màn Nhánh hiện chúng ở thẻ của nhánh Tái hiện (SPEC D18c).
+- Cửa sổ chấm và quy trình: §11; ngưỡng đăng ký trước: `calibration/preregister.yaml`. Hệ quả giao diện: chỉ khi `overall = pass` mới rẽ nhánh phản thực tế từ "Tái hiện" (docs/BAI.md §8).

@@ -54,6 +54,8 @@ def test_scan_sees_the_expected_trees_and_the_checker_catches_paths():
     assert any(f.startswith("ui/") for f in files)
     assert bad_refs('p = ROOT / "data" / "sealed" / "truth"') and bad_refs("from x import SEALED_TRUTH")
     assert not bad_refs("sealed_from: 2010") and not bad_refs('P = "calibration/sealed.yaml"')
+    assert bad_refs('{"year": y, "sealed": True}') and bad_refs("if (p.sealed) x = 1;") and bad_refs("const a = { sealed: true };")   # khoá dữ liệu phải gọi là holdout
+    assert bad_refs('open(os.path.join("data", "sealed", "truth"))') and bad_refs("p = 'data/sealed/truth'") and bad_refs('x = ROOT / "data" / "sealed"')
 
 
 def test_peek_is_the_only_calibration_module_that_reads_the_store():

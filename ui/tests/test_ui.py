@@ -62,6 +62,32 @@ class DescribeTests(unittest.TestCase):
         self.assertTrue(H.describe_compiled(c, 1991).endswith("và 1 thay đổi khác"))
         self.assertEqual(H.describe_compiled({"interventions": []}, 1991), "Không nhập gì")
 
+    def test_ops_of_lists_every_operation(self):
+        c = {"interventions": [{"step": 40, "var": "policy.land_rights", "op": "set", "value": 0.7},
+                               {"step": 36, "var": "price.coffee", "op": "scale", "value": 1.5},
+                               {"step": 37, "var": "price.coffee", "op": "add", "value": -2},
+                               {"step": 50, "var": "price.coffee", "op": "series"}]}
+        ops = H.ops_of(c, 1991)
+        self.assertEqual([o["step"] for o in ops], [36, 37, 40, 50])      # theo tháng, đủ mọi thao tác
+        self.assertEqual(ops[0], {"step": 36, "month_label": "tháng 1 năm 1994", "text": "Giá cà phê thế giới ×1,5"})
+        self.assertEqual(ops[1]["text"], "Giá cà phê thế giới −2")
+        self.assertTrue(ops[3]["text"].endswith("theo chuỗi"))
+        self.assertEqual(H.ops_of({"interventions": []}, 1991), [])
+        # câu mô tả vẫn khớp từng thao tác và không còn ở trong text
+        self.assertTrue(H.describe_compiled(c, 1991, limit=9).startswith("Giá cà phê thế giới ×1,5 từ 1/1994"))
+        for o in ops:
+            self.assertNotIn(" từ ", o["text"])
+
+    def test_run_rows_carry_ops(self):
+        for r in H.list_runs():
+            self.assertIsInstance(r["ops"], list)
+            for o in r["ops"]:
+                self.assertEqual(set(o), {"step", "month_label", "text"})
+            if r["is_base"]:
+                self.assertEqual(r["ops"], [])
+            steps = [o["step"] for o in r["ops"]]
+            self.assertEqual(steps, sorted(steps))
+
     def test_run_rows_have_plain_description(self):
         for r in H.list_runs():
             self.assertTrue(r["desc"])
@@ -148,7 +174,7 @@ class YamlTests(unittest.TestCase):
         v = H.validate_form(form([ROW_COFFEE]))
         self.assertTrue(v["ok"], v["errors"])
         self.assertTrue(v["hash"])
-        # chưa nhập giá cà phê thì máy giữ theo xu hướng: nhắc trong "Cần biết"
+        # chưa nhập giá cà phê thì máy giữ nguyên mức năm trước: nhắc trong "Cần biết"
         v2 = H.validate_form(form([{"year": 1992, "var": "policy.land_rights", "op": "set", "value": "0,7", "target": "Tây Nguyên"}]))
         self.assertTrue(v2["ok"])
         self.assertTrue(any(w.startswith("Giá cà phê") for w in v2["warnings"]))
@@ -208,7 +234,7 @@ class JobTests(unittest.TestCase):
         self.metas = []
         mgr = J.JobManager(execute=eng)
         params = {"snapshot_id": "REG.TAY_NGUYEN@1991", "mode": "verify", "runs": 10, "until": 48,
-                  "branch_compiled": "inputs/ui/x.compiled.json", "base_compiled": "inputs/ui/goc-x.compiled.json",
+                  "branch_compiled": "inputs/ui/x.compiled.json", "base_run": "hist0000001",
                   "form": {}, "yaml_path": "inputs/ui/x.yaml"}
         params.update(extra)
         with mock.patch.object(H, "read_summary", eng.read_summary), \
@@ -223,11 +249,15 @@ class JobTests(unittest.TestCase):
         eng = FakeEngine()
         j = self.run_job(eng)
         self.assertEqual(j["state"], "done", j)
-        self.assertEqual(j["result"]["base_run"], "base0000001")
+        self.assertEqual(j["result"]["base_run"], "hist0000001")        # so với đầu Tái hiện có sẵn, không chạy lại gì để so
         self.assertEqual(j["result"]["branch_run"], "branch00001")
         self.assertEqual(j["result"]["unused"], ["Viện trợ và vay ưu đãi"])
         self.assertEqual(j["progress"], 1.0)
-        self.assertEqual(len(eng.calls), 2)          # nhánh gốc rồi nhánh
+        self.assertEqual(len(eng.calls), 1)          # chỉ chạy nhánh
+
+    def test_no_base_run_is_refused(self):
+        j = self.run_job(FakeEngine(), base_run=None)
+        self.assertEqual((j["state"], j["error"]), ("error", "Chưa có Tái hiện để so, hãy chạy Tái hiện trước."))
 
     def test_pause_at_branch_point(self):
         j = self.run_job(FakeEngine(pause_at=36))
@@ -265,9 +295,9 @@ class JobTests(unittest.TestCase):
 
     def test_auto_resume_limit_says_where_it_stopped(self):
         with mock.patch.object(J, "MAX_AUTO_RESUME", 2):
-            j = self.run_job(FakeEngine(base_pause=24))
+            j = self.run_job(FakeEngine(pause_at=24), no_base=True)        # Tái hiện chạy liền một mạch, tự qua điểm dừng tới hạn
         self.assertEqual(j["state"], "error")
-        self.assertIn("Nhánh gốc chỉ chạy được tới tháng 1 năm 1993", j["error"])
+        self.assertIn("Tái hiện chỉ chạy được tới tháng 1 năm 1993", j["error"])
 
     def test_only_one_running_job(self):
         mgr = J.JobManager(execute=FakeEngine())

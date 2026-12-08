@@ -13,6 +13,7 @@ data/sealed/.work/
 
 # Kết quả chạy, sinh lại được
 runs/
+bai/
 status/
 calibration/out/v1_flawed/
 ui/runmeta/
@@ -22,3 +23,8 @@ ui/runmeta/
 
 # Dấu đã chạy xong của pipeline (riêng từng máy)
 data/.state/
+
+# Log và cache của giao diện
+ui/server.log
+ui/cache/
+bai.bak-*/
