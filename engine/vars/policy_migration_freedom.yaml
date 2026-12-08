@@ -1,0 +1,9 @@
+# Tự do đi lại, định cư
+id: policy.migration_freedom
+label: Tự do đi lại, định cư
+unit: 0–1
+level: province
+kind: lever
+range: [0, 1]
+default: 0.5
+written_by: []

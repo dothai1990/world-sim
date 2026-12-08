@@ -1,0 +1,9 @@
+# Hạn hán
+id: shock.drought
+label: Hạn hán
+unit: cấp 0–5 (0 = không hạn)
+level: province
+kind: lever
+range: [0, 5]
+default: 0
+written_by: []

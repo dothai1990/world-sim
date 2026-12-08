@@ -1,0 +1,10 @@
+# Diện tích cà phê trồng mới trong tháng
+id: land.coffee_new_ha
+label: Diện tích cà phê trồng mới trong tháng
+unit: ha/tháng
+level: cell
+kind: state
+range: [0, 1000000000.0]
+default: 0
+written_by: [land.coffee_expansion]
+aggregate: sum

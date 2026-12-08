@@ -1,0 +1,11 @@
+# Số dân
+id: pop.total
+label: Số dân
+unit: người
+level: cell
+kind: state
+range: [0, 1000000000.0]
+default: 0
+written_by: [pop.migration, pop.natural_growth]
+aggregate: sum
+key: true

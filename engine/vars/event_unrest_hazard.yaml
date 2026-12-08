@@ -1,0 +1,9 @@
+# Rủi ro bất ổn mỗi tháng
+id: event.unrest_hazard
+label: Rủi ro bất ổn mỗi tháng
+unit: 0–1
+level: province
+kind: state
+range: [0, 1]
+default: 0
+written_by: [event.unrest]

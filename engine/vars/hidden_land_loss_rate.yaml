@@ -1,0 +1,9 @@
+# Tốc độ mất đất tập quán của dân tộc thiểu số
+id: hidden.land_loss_rate
+label: Tốc độ mất đất tập quán của dân tộc thiểu số
+unit: tỷ lệ/năm
+level: province
+kind: hidden
+range: [0, 10]
+default: 0
+written_by: [hidden.land_loss_minority]

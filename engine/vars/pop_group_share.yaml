@@ -1,0 +1,11 @@
+# Tỷ lệ từng dân tộc
+id: pop.group_share
+label: Tỷ lệ từng dân tộc
+unit: 0–1
+level: cell
+kind: state
+range: [0, 1]
+default: null
+written_by: [pop.migration, pop.natural_growth]
+extra: groups
+snapshot_table: groups

@@ -1,0 +1,9 @@
+# Cà phê chưa cho trái (trồng trong 36 tháng trước ngày bắt đầu), ảnh chụp ước lượng từ tốc độ tăng diện tích thu hoạch; chỉ dùng để điền vòng đệm land.coffee_young ở bước 0
+id: land.coffee_young_ha
+label: Cà phê chưa cho trái lúc bắt đầu
+unit: ha
+level: cell
+kind: static
+range: [0, 1000000000.0]
+default: 0
+written_by: []

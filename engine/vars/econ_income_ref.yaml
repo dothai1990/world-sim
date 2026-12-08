@@ -1,0 +1,9 @@
+# Doanh thu cà phê mỗi ha làm mốc so sánh
+id: econ.income_ref
+label: Doanh thu cà phê mỗi ha làm mốc so sánh
+unit: USD/ha/năm
+level: province
+kind: hidden
+range: [0, 1000000.0]
+default: 0
+written_by: [econ.coffee_income]

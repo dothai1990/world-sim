@@ -1,0 +1,9 @@
+# Quyền dùng đất của hộ
+id: policy.land_rights
+label: Quyền dùng đất của hộ
+unit: 0–1
+level: province
+kind: lever
+range: [0, 1]
+default: 0.2
+written_by: []

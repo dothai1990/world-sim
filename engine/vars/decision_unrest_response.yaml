@@ -1,0 +1,9 @@
+# Cách xử lý bất ổn
+id: decision.unrest_response
+label: Cách xử lý bất ổn
+unit: 0–1 (0 đối thoại, 1 cứng rắn)
+level: province
+kind: lever
+range: [0, 1]
+default: 0.5
+written_by: []

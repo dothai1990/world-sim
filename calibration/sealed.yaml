@@ -1,0 +1,4 @@
+# Số thật từ năm sealed_from trở đi là phần kiểm tra giữ lại, niêm phong: chỉ calibration/peek.py được đọc (SPEC D4).
+# scoring.score từ chối chấm các năm này; mọi mã khác không được nhắc tới kho niêm phong (có test).
+sealed_from: 2010
+sealed_to: 2019

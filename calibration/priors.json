@@ -1,0 +1,267 @@
+{
+ "clim.precip_noise|regional_share": {
+  "high": 0.85,
+  "low": 0.5,
+  "value": 0.7
+ },
+ "econ.coffee_income|farmgate": {
+  "high": 0.8,
+  "low": 0.6,
+  "value": 0.7
+ },
+ "econ.coffee_income|k_drought": {
+  "high": 0.2,
+  "low": 0.05,
+  "value": 0.1
+ },
+ "econ.coffee_income|k_dry": {
+  "high": 0.2,
+  "low": 0.05,
+  "value": 0.1
+ },
+ "econ.coffee_income|k_wet": {
+  "high": 0.05,
+  "low": 0.0,
+  "value": 0.02
+ },
+ "econ.coffee_income|suit_floor": {
+  "high": 0.5,
+  "low": 0.2,
+  "value": 0.3
+ },
+ "econ.coffee_income|tau_ref": {
+  "high": 4.0,
+  "low": 1.0,
+  "value": 2.0
+ },
+ "econ.coffee_income|y0": {
+  "high": 2200.0,
+  "low": 1500.0,
+  "value": 1800.0
+ },
+ "event.unrest|esc0": {
+  "high": 0.2,
+  "low": 0.05,
+  "value": 0.1
+ },
+ "event.unrest|esc1": {
+  "high": 0.7,
+  "low": 0.3,
+  "value": 0.5
+ },
+ "event.unrest|esc_mult": {
+  "high": 2.0,
+  "low": 1.2,
+  "value": 1.5
+ },
+ "event.unrest|h_max": {
+  "high": 0.35,
+  "low": 0.1,
+  "value": 0.2
+ },
+ "event.unrest|k": {
+  "high": 14.0,
+  "low": 6.0,
+  "value": 10.0
+ },
+ "event.unrest|sev_noise": {
+  "high": 0.25,
+  "low": 0.05,
+  "value": 0.15
+ },
+ "event.unrest|t0": {
+  "high": 0.65,
+  "low": 0.45,
+  "value": 0.55
+ },
+ "hidden.land_loss_minority|protect_eff": {
+  "high": 1.0,
+  "low": 0.5,
+  "value": 0.8
+ },
+ "hidden.tension|a_income": {
+  "high": 1.0,
+  "low": 0.3,
+  "value": 0.6
+ },
+ "hidden.tension|a_loss": {
+  "high": 0.25,
+  "low": 0.05,
+  "value": 0.12
+ },
+ "hidden.tension|a_migr": {
+  "high": 0.15,
+  "low": 0.02,
+  "value": 0.06
+ },
+ "hidden.tension|backlash": {
+  "high": 0.9,
+  "low": 0.2,
+  "value": 0.5
+ },
+ "hidden.tension|decay": {
+  "high": 0.4,
+  "low": 0.15,
+  "value": 0.25
+ },
+ "hidden.tension|loss_ref": {
+  "high": 0.04,
+  "low": 0.01,
+  "value": 0.02
+ },
+ "hidden.tension|migr_ref": {
+  "high": 0.08,
+  "low": 0.03,
+  "value": 0.05
+ },
+ "hidden.tension|neutral": {
+  "high": 0.5,
+  "low": 0.3,
+  "value": 0.4
+ },
+ "hidden.tension|support_boost": {
+  "high": 2.5,
+  "low": 0.8,
+  "value": 1.5
+ },
+ "hidden.tension|support_half": {
+  "high": 40.0,
+  "low": 10.0,
+  "value": 20.0
+ },
+ "land.coffee_expansion|abandon_rate": {
+  "high": 0.2,
+  "low": 0.05,
+  "value": 0.1
+ },
+ "land.coffee_expansion|cost_ha": {
+  "high": 1700.0,
+  "low": 1100.0,
+  "value": 1400.0
+ },
+ "land.coffee_expansion|f_max": {
+  "high": 2.0,
+  "low": 1.2,
+  "value": 1.5
+ },
+ "land.coffee_expansion|forest_access": {
+  "high": 0.8,
+  "low": 0.3,
+  "value": 0.5
+ },
+ "land.coffee_expansion|fp_eff": {
+  "high": 0.9,
+  "low": 0.3,
+  "value": 0.6
+ },
+ "land.coffee_expansion|growth_rate": {
+  "high": 0.35,
+  "low": 0.15,
+  "value": 0.22
+ },
+ "land.coffee_expansion|ha_per_worker": {
+  "high": 2.0,
+  "low": 0.8,
+  "value": 1.2
+ },
+ "land.coffee_expansion|labour_share": {
+  "high": 0.55,
+  "low": 0.35,
+  "value": 0.45
+ },
+ "land.coffee_expansion|noise_sd": {
+  "high": 0.3,
+  "low": 0.0,
+  "value": 0.2
+ },
+ "land.coffee_expansion|pre_growth": {
+  "high": 0.6,
+  "low": 0.1,
+  "value": 0.3
+ },
+ "land.coffee_expansion|roi_ref": {
+  "high": 1.5,
+  "low": 0.6,
+  "value": 1.0
+ },
+ "land.coffee_expansion|seed_ha": {
+  "high": 5.0,
+  "low": 0.5,
+  "value": 2.0
+ },
+ "land.coffee_expansion|shift_share": {
+  "high": 0.4,
+  "low": 0.1,
+  "value": 0.25
+ },
+ "land.coffee_expansion|tau_expect": {
+  "high": 2.0,
+  "low": 0.5,
+  "value": 1.0
+ },
+ "land.conversion|coffee_forest_share": {
+  "high": 0.9,
+  "low": 0.5,
+  "value": 0.7
+ },
+ "land.conversion|fp_eff": {
+  "high": 0.9,
+  "low": 0.3,
+  "value": 0.6
+ },
+ "land.conversion|ha_per_capita": {
+  "high": 0.04,
+  "low": 0.005,
+  "value": 0.02
+ },
+ "land.conversion|loss_to_crop": {
+  "high": 1.0,
+  "low": 0.5,
+  "value": 0.8
+ },
+ "land.conversion|other_forest_share": {
+  "high": 1.0,
+  "low": 0.5,
+  "value": 0.8
+ },
+ "pop.migration|base_rate": {
+  "high": 0.04,
+  "low": 0.01,
+  "value": 0.025
+ },
+ "pop.migration|kappa": {
+  "high": 2.0,
+  "low": 0.5,
+  "value": 1.0
+ },
+ "pop.migration|noise_sd": {
+  "high": 0.3,
+  "low": 0.0,
+  "value": 0.2
+ },
+ "pop.migration|y_base": {
+  "high": 180.0,
+  "low": 80.0,
+  "value": 120.0
+ },
+ "pop.migration|y_origin": {
+  "high": 350.0,
+  "low": 180.0,
+  "value": 250.0
+ },
+ "pop.natural_growth|g_kinh": {
+  "high": 0.025,
+  "low": 0.015,
+  "value": 0.02
+ },
+ "pop.natural_growth|g_minor": {
+  "high": 0.032,
+  "low": 0.02,
+  "value": 0.026
+ },
+ "pop.natural_growth|transition": {
+  "high": 0.06,
+  "low": 0.0,
+  "value": 0.03
+ }
+}

@@ -1,0 +1,17 @@
+# Chỉ số chính của thẻ tác động và bảng hiện trạng. Nhãn tiếng Việt lấy từ engine/vars/*.yaml (có thể thêm label_suffix).
+# var          mã biến
+# level        cấp gốc của biến trong engine (cell | province)
+# aggregation  cách có số cả vùng: engine = lấy phép gộp khai báo trong engine/vars (biến cấp ô);
+#              sum | mean | max | wmean:<biến> = gộp các tỉnh (biến cấp tỉnh)
+# suffix        chữ nối thêm sau nhãn ở mọi cấp, để người học biết ý nghĩa
+# region_suffix chữ nối thêm sau nhãn chỉ ở cấp cả vùng
+indicators:
+  - {var: pop.total,            level: cell,     aggregation: engine}
+  - {var: pop.kinh_share,       level: cell,     aggregation: engine}
+  - {var: land.forest_frac,     level: cell,     aggregation: engine}
+  - {var: land.crop_frac,       level: cell,     aggregation: engine}
+  - {var: land.coffee_ha,       level: cell,     aggregation: engine}
+  - {var: econ.coffee_income,   level: cell,     aggregation: engine}
+  - {var: pop.inflow_rate,      level: province, aggregation: "wmean:pop.total"}
+  - {var: event.unrest_p12,     level: province, aggregation: max, region_suffix: " (tỉnh cao nhất)"}
+  - {var: hidden.tension,       level: province, aggregation: "wmean:pop.total", suffix: " (chỉ số nội bộ của mô hình)"}

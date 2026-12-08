@@ -1,0 +1,7 @@
+schema: wsim-input/0.1
+mode: verify
+start:
+  region: Tây Nguyên
+  year: 1991
+
+interventions: []

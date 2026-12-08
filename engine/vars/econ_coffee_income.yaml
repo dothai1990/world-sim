@@ -1,0 +1,11 @@
+# Thu nhập từ cà phê
+id: econ.coffee_income
+label: Thu nhập từ cà phê
+unit: USD/năm
+level: cell
+kind: state
+range: [0, 1000000000000.0]
+default: 0
+written_by: [econ.coffee_income]
+aggregate: sum
+key: true

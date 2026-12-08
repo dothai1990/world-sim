@@ -1,0 +1,9 @@
+# Giá cà phê thế giới
+id: price.coffee
+label: Giá cà phê thế giới
+unit: USD/kg
+level: world
+kind: lever
+range: [0, 50]
+default: null
+written_by: []

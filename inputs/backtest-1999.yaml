@@ -1,0 +1,24 @@
+# Backtest kiểm tra (giữ lại): bắt đầu 1999, chấm 1999-2005. Chỉ chứa những gì người dùng nạp từ 1999 trở đi.
+# Chỉ giá cà phê thế giới thật; các đòn bẩy khác giữ mặc định (xem docs/CALIBRATION.md).
+schema: wsim-input/0.1
+mode: verify
+start:
+  region: Tây Nguyên
+  year: 1999
+
+interventions:
+  # Giá cà phê Robusta thật (World Bank Pink Sheet, trung bình năm), đặt tại giữa năm, nối thẳng. Đây là đòn bẩy ngoại sinh người dùng nạp (SPEC D2/D10).
+  - t: 1999-07
+    target: Thế giới
+    var: price.coffee
+    op: series
+    interp: linear
+    value:
+      1999-07: 1.4892
+      2000-07: 0.9133
+      2001-07: 0.6067
+      2002-07: 0.6617
+      2003-07: 0.8133
+      2004-07: 0.7933
+      2005-07: 1.1142
+    note: Giá cà phê thế giới thật, trung bình năm (data/truth/price.coffee.parquet)

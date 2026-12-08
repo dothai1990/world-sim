@@ -1,0 +1,9 @@
+# Tốc độ người nhập cư vào
+id: pop.inflow_rate
+label: Tốc độ người nhập cư vào
+unit: tỷ lệ dân/năm
+level: province
+kind: state
+range: [0, 10]
+default: 0
+written_by: [pop.migration]

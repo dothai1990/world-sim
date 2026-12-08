@@ -1,0 +1,10 @@
+# Tỷ lệ người Kinh
+id: pop.kinh_share
+label: Tỷ lệ người Kinh
+unit: 0–1
+level: cell
+kind: state
+range: [0, 1]
+default: 0
+written_by: [pop.migration, pop.natural_growth]
+aggregate: wmean:pop.total

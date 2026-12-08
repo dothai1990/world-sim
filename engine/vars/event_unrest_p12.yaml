@@ -1,0 +1,10 @@
+# Xác suất bất ổn trong 12 tháng tới
+id: event.unrest_p12
+label: Xác suất bất ổn trong 12 tháng tới
+unit: 0–1
+level: province
+kind: state
+range: [0, 1]
+default: 0
+written_by: [event.unrest]
+branch_prob: true

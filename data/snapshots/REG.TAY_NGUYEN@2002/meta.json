@@ -1,0 +1,90 @@
+{
+  "region": "REG.TAY_NGUYEN",
+  "year": 2002,
+  "grid_deg": 0.1,
+  "created": "2026-12-07T09:05:04Z",
+  "as_of": "2002-01-01",
+  "variables": {
+    "pop.total": {
+      "unit": "người",
+      "level": "cell",
+      "conf": "yellow",
+      "source_year": 2001,
+      "anchor_lo": 2001,
+      "anchor_hi": 2001,
+      "source": "HYDE 3.2.1 popc 5 phút chia lại về ô 0,1°; mốc HYDE mới nhất <= Y-1",
+      "also_in": [
+        "provinces"
+      ]
+    },
+    "pop.kinh_share": {
+      "unit": "0-1",
+      "level": "cell",
+      "conf": "grey",
+      "source_year": 1964,
+      "source": "GREG (bản đồ Liên Xô thập niên 1960) theo diện tích; chưa hiệu chỉnh bằng điều tra"
+    },
+    "land.forest_frac": {
+      "unit": "0-1",
+      "level": "cell",
+      "conf": "green",
+      "source_year": 2001,
+      "source": "JRC TMF AnnualChange, trạng thái cuối năm Y-1 (lớp 1, 2, 4)"
+    },
+    "land.crop_frac": {
+      "unit": "0-1",
+      "level": "cell",
+      "conf": "yellow",
+      "source_year": 2001,
+      "anchor_lo": 2001,
+      "anchor_hi": 2001,
+      "source": "HYDE 3.2.1 cropland; mốc <= Y-1, ngoại suy từ quá khứ nếu cần; giới hạn để rừng + đất canh tác <= 1"
+    },
+    "land.coffee_ha": {
+      "unit": "ha",
+      "level": "cell",
+      "conf": "grey",
+      "source_year": 2001,
+      "also_in": [
+        "provinces"
+      ],
+      "source": "FAOSTAT diện tích cà phê cả nước năm Y-1 x tỷ lệ Tây Nguyên, phân bổ theo độ thích hợp và đất canh tác; <= đất canh tác của ô"
+    },
+    "land.coffee_young_ha": {
+      "unit": "ha",
+      "level": "cell",
+      "conf": "grey",
+      "source_year": 2001,
+      "source": "Cà phê chưa cho trái (trồng trong 36 tháng gần nhất): land.coffee_ha x (H(Y-1)/H(Y-4) - 1), H = FAOSTAT diện tích thu hoạch cả nước, chặn [0, 1]; xem pipeline/snapshot.py:young_ratio; ước lượng, chưa kiểm chứng"
+    },
+    "pop.natural_growth_rate": {
+      "unit": "1/năm",
+      "level": "province",
+      "conf": "grey",
+      "source_year": 1999,
+      "source": "data/ref/natural_increase_tay_nguyen.csv, mốc gần nhất <= Y-1 giữ nguyên (không nội suy tới mốc sau); Uoc luong: TFR Tay Nguyen 1998-99 = 3.56 so voi 2.33 ca nuoc (2009 Census Major Findings Table 4.2/4.1); CBR ca nuoc 1999 = 19.9, CDR 5.6 (Table 4.4/5.2); CBR Tay Nguyen suy ~28 per mille, CDR ~6. Xem docs/research/vn-demography-tay-nguyen.md"
+    },
+    "land.coffee_suit": {
+      "unit": "0-1",
+      "level": "cell",
+      "conf": "yellow",
+      "source_year": 1989,
+      "source": "Quy tắc độ cao (SRTM 90 m, tĩnh) x mưa năm TB 1981-1989 (CHIRPS); tĩnh"
+    },
+    "clim.precip_anom": {
+      "unit": "độ lệch chuẩn",
+      "level": "cell",
+      "conf": "green",
+      "source_year": 2001,
+      "source": "CHIRPS v2 mưa năm Y-1 so với TB và độ lệch chuẩn 1981-2001 của ô"
+    },
+    "price.coffee": {
+      "unit": "USD/kg",
+      "level": "world",
+      "conf": "green",
+      "source_year": 2001,
+      "source": "World Bank Pink Sheet, Robusta, trung bình năm Y-1, giá danh nghĩa"
+    }
+  },
+  "hash": "71652f30f64fcd37d8fca7ff95799342ed47d56e34f86a97a282eafbc8b252cd"
+}

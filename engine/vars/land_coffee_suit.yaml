@@ -1,0 +1,10 @@
+# Độ thích hợp trồng cà phê
+id: land.coffee_suit
+label: Độ thích hợp trồng cà phê
+unit: 0–1
+level: cell
+kind: static
+range: [0, 1]
+default: null
+written_by: []
+aggregate: mean

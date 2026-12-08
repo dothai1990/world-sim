@@ -1,0 +1,22 @@
+# Backtest huấn luyện: bắt đầu 1995, chấm 1995-1998 (gốc lăn trong huấn luyện) (SPEC D4, docs/CALIBRATION.md).
+# Chỉ nạp đòn bẩy ngoại sinh có số thật: giá cà phê. Các đòn bẩy khác (chính sách trong vùng, hạn hán, xử lý bất ổn)
+# giữ giá trị mặc định của engine vì chưa có số thật để nạp; liệt kê ở docs/CALIBRATION.md.
+schema: wsim-input/0.1
+mode: verify
+start:
+  region: Tây Nguyên
+  year: 1995
+
+interventions:
+  # Giá cà phê Robusta thật (World Bank Pink Sheet, trung bình năm), đặt tại giữa năm, nối thẳng. Đây là đòn bẩy ngoại sinh người dùng nạp (SPEC D2/D10).
+  - t: 1995-07
+    target: Thế giới
+    var: price.coffee
+    op: series
+    interp: linear
+    value:
+      1995-07: 2.7717
+      1996-07: 1.8067
+      1997-07: 1.7367
+      1998-07: 1.8225
+    note: Giá cà phê thế giới thật, trung bình năm (data/truth/price.coffee.parquet)

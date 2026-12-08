@@ -1,0 +1,55 @@
+# Danh mục địa danh — MVP, bản 0.1 (sẽ mở rộng)
+# kind: WORLD · COUNTRY · GROUP (khối nước) · REGION (vùng) · PROVINCE (tỉnh) · ETHNIC (dân tộc)
+# valid: [từ tháng, tới tháng] — "tới" là tháng đầu tiên KHÔNG còn tồn tại; null = không giới hạn.
+# Khối/vùng được tách thành thành viên theo ranh giới TẠI NĂM BẮT ĐẦU (không dùng hiểu biết về sau).
+nodes:
+  WORLD: {kind: WORLD, names: [Thế giới, World]}
+
+  # ---------- Nước ----------
+  VN: {kind: COUNTRY, names: [Việt Nam, Vietnam, Viet Nam]}
+  US: {kind: COUNTRY, names: [Mỹ, Hoa Kỳ, USA, United States]}
+  CN: {kind: COUNTRY, names: [Trung Quốc, China]}
+  JP: {kind: COUNTRY, names: [Nhật Bản, Nhật, Japan]}
+  KR: {kind: COUNTRY, names: [Hàn Quốc, South Korea]}
+  TW: {kind: COUNTRY, names: [Đài Loan, Taiwan]}
+  SG: {kind: COUNTRY, names: [Singapore]}
+  TH: {kind: COUNTRY, names: [Thái Lan, Thailand]}
+  KH: {kind: COUNTRY, names: [Campuchia, Cambodia]}
+  LA: {kind: COUNTRY, names: [Lào, Laos]}
+  FR: {kind: COUNTRY, names: [Pháp, France]}
+  AU: {kind: COUNTRY, names: [Úc, Australia]}
+  SU: {kind: COUNTRY, names: [Liên Xô, USSR, Soviet Union], valid: [null, "1992-01"]}
+  RU: {kind: COUNTRY, names: [Nga, Russia], valid: ["1992-01", null]}
+  PL: {kind: COUNTRY, names: [Ba Lan, Poland]}
+  DD: {kind: COUNTRY, names: [Đông Đức, East Germany], valid: [null, "1990-10"]}
+  CS: {kind: COUNTRY, names: [Tiệp Khắc, Czechoslovakia], valid: [null, "1993-01"]}
+  HU: {kind: COUNTRY, names: [Hungary]}
+  BG: {kind: COUNTRY, names: [Bulgaria]}
+  RO: {kind: COUNTRY, names: [Romania]}
+  MN: {kind: COUNTRY, names: [Mông Cổ, Mongolia]}
+  CU: {kind: COUNTRY, names: [Cuba]}
+
+  # ---------- Khối nước ----------
+  GRP.CMEA: {kind: GROUP, names: [Khối SEV, SEV, CMEA, Comecon], members: [SU, PL, DD, CS, HU, BG, RO, MN, CU]}
+
+  # ---------- Tỉnh (Tây Nguyên, MVP) ----------
+  VN.GIA_LAI_KON_TUM: {kind: PROVINCE, names: [Gia Lai - Kon Tum, Gia Lai Kon Tum], valid: [null, "1991-08"]}
+  VN.GIA_LAI:   {kind: PROVINCE, names: [Gia Lai], valid: ["1991-08", null]}
+  VN.KON_TUM:   {kind: PROVINCE, names: [Kon Tum], valid: ["1991-08", "2025-07"]}
+  VN.DAK_LAK:   {kind: PROVINCE, names: [Đắk Lắk, Dak Lak, Daklak]}
+  VN.DAK_NONG:  {kind: PROVINCE, names: [Đắk Nông, Dak Nong], valid: ["2004-01", "2025-07"]}
+  VN.LAM_DONG:  {kind: PROVINCE, names: [Lâm Đồng, Lam Dong]}
+
+  # ---------- Vùng ----------
+  REG.TAY_NGUYEN: {kind: REGION, names: [Tây Nguyên, Central Highlands], members: [VN.GIA_LAI_KON_TUM, VN.GIA_LAI, VN.KON_TUM, VN.DAK_LAK, VN.DAK_NONG, VN.LAM_DONG]}
+
+  # ---------- Dân tộc ----------
+  ETH.KINH:   {kind: ETHNIC, names: [Kinh, Việt]}
+  ETH.EDE:    {kind: ETHNIC, names: [Ê Đê, Êđê, Rhade]}
+  ETH.JRAI:   {kind: ETHNIC, names: [Gia Rai, Jrai, Jarai]}
+  ETH.MNONG:  {kind: ETHNIC, names: [M'Nông, Mnông, Mnong]}
+  ETH.BAHNAR: {kind: ETHNIC, names: [Ba Na, Bahnar]}
+  ETH.HMONG:  {kind: ETHNIC, names: [Mông, H'Mông, Hmong]}
+  ETH.KHMER:  {kind: ETHNIC, names: [Khmer, Khơ Me]}
+  ETH.TAY:    {kind: ETHNIC, names: [Tày, Tay]}
+  ETH.THAI:   {kind: ETHNIC, names: [Thái, Thai]}

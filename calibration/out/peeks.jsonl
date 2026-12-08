@@ -1,0 +1,2 @@
+{"time": "2026-12-07 15:28", "label": "peek 1", "run_id": "17e467adf4c9", "runs": 30}
+{"time": "2026-12-07 16:26", "calib": "v2", "start": 1999, "label": "held-out 1999-2005", "run_id": "ddb1c90766bb", "runs": 30, "params_hash": "ae96189f131f59a14147c98ed894a44f2e376fe537c7a4d5a549798779b6f22b", "model_fingerprint": "00e4b58612acc3026e3681b88f83083186dab1866c7bc86d0939df1355049e63", "i_know": false}

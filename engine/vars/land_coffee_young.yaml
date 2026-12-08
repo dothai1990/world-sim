@@ -1,0 +1,10 @@
+# Cà phê trồng trong 36 tháng gần nhất (chưa cho trái)
+id: land.coffee_young
+label: Cà phê trồng trong 36 tháng gần nhất (chưa cho trái)
+unit: ha
+level: cell
+kind: hidden
+range: [0, 1000000000.0]
+default: 0
+written_by: [land.coffee_expansion]
+extra: 36

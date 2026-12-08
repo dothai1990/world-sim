@@ -1,0 +1,9 @@
+# Tăng tự nhiên hằng năm của dân cư tỉnh (mọi nhóm), trạng thái: ảnh chụp cho giá trị đầu, cơ chế kéo dần về mức cân bằng theo thu nhập
+id: pop.natural_growth_rate
+label: Tăng dân số tự nhiên
+unit: 1/năm
+level: province
+kind: state
+range: [-0.02, 0.08]
+default: 0.02
+written_by: [pop.natural_growth]

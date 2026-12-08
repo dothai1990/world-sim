@@ -1,0 +1,9 @@
+# Giá cà phê nông dân kỳ vọng
+id: hidden.coffee_price_expect
+label: Giá cà phê nông dân kỳ vọng
+unit: USD/kg
+level: world
+kind: hidden
+range: [0, 100]
+default: 0
+written_by: [land.coffee_expansion]

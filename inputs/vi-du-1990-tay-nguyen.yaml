@@ -1,0 +1,64 @@
+# Ví dụ đầu vào: Việt Nam từ 1990, chế độ kiểm chứng.
+# CÁC CON SỐ DƯỚI ĐÂY LÀ SỐ MINH HỌA, chưa phải số thật. Thay bằng số anh tra được.
+# Dòng note chỉ để người đọc, engine không đọc.
+
+schema: wsim-input/0.1
+mode: verify                 # verify = kiểm chứng (mặc định) · explore = khám phá
+start:
+  region: Việt Nam
+  year: 1990
+
+interventions:
+  # --- Cú sốc từ khối SEV (anh tự chọn các kênh tác động) ---
+  - t: 1991-01
+    edge: {from: Khối SEV, to: Việt Nam}
+    var: flow.aid
+    op: scale
+    value: 0.2               # còn 20%
+    note: Viện trợ từ khối SEV giảm mạnh
+
+  - t: 1991-01
+    edge: {from: Khối SEV, to: Việt Nam}
+    var: flow.import_subsidized
+    op: scale
+    value: 0.1
+    note: Xăng dầu, phân bón giá ưu đãi gần như mất
+
+  - t: 1991-01
+    edge: {from: Việt Nam, to: Khối SEV}
+    var: flow.export_market
+    op: scale
+    value: 0.3
+    note: Thị trường xuất khẩu sang khối SEV thu hẹp
+
+  # --- Quan hệ với Mỹ ---
+  - t: 1994-02
+    edge: {from: Mỹ, to: Việt Nam}
+    var: rel.trade_barrier
+    op: set
+    value: 0.4
+    note: Bỏ cấm vận
+
+  # --- Giá cà phê thế giới (chuỗi theo năm) ---
+  - t: 1990
+    target: Thế giới
+    var: price.coffee
+    op: series
+    interp: linear
+    value: {1990: 1.5, 1993: 1.4, 1994: 3.0, 1995: 3.2, 1997: 3.5, 1999: 2.2, 2001: 1.0, 2004: 1.5}
+    note: Số minh họa
+
+  # --- Chính sách trong nước ---
+  - t: 1993-10
+    target: Việt Nam
+    var: policy.land_rights
+    op: set
+    value: 0.7
+    note: Luật đất đai mới
+
+  - t: 1990
+    target: Tây Nguyên
+    var: policy.migration_freedom
+    op: set
+    value: 0.8
+    note: Không hạn chế di cư lên Tây Nguyên

@@ -1,0 +1,45 @@
+# Danh mục biến (đòn bẩy) engine nhận — MVP Việt Nam, bản 0.1
+# kind:   external = bên ngoài vùng (chế độ kiểm chứng: phải tự nhập, không nhập thì giữ xu hướng)
+#         policy   = chính sách trong vùng
+#         decision = cách một bên hành xử
+#         shock    = cú sốc tự nhiên / dịch bệnh
+# scope:  edge  = tác động lên dòng chảy giữa 2 nút (cần edge: {from, to})
+#         [..]  = các loại nơi được làm target
+# ops:    scale (nhân) · add (cộng) · set (gán) · series (chuỗi theo năm)
+version: "0.1"
+
+vars:
+  # ---------- Giá và kinh tế thế giới ----------
+  price.coffee:      {label: Giá cà phê thế giới, kind: external, unit: USD/kg, scope: [WORLD], ops: [set, scale, add, series], min: 0, max: 50}
+  price.rice:        {label: Giá gạo thế giới, kind: external, unit: USD/tấn, scope: [WORLD], ops: [set, scale, add, series], min: 0, max: 3000}
+  price.oil:         {label: Giá dầu thô, kind: external, unit: USD/thùng, scope: [WORLD], ops: [set, scale, add, series], min: 0, max: 300}
+  price.fertilizer:  {label: Giá phân bón, kind: external, unit: USD/tấn, scope: [WORLD], ops: [set, scale, add, series], min: 0, max: 3000}
+  world.gdp_growth:  {label: Tăng trưởng kinh tế thế giới, kind: external, unit: "%/năm", scope: [WORLD], ops: [set, add, series], min: -20, max: 20}
+
+  # ---------- Dòng chảy giữa các nước (edge) ----------
+  flow.aid:              {label: Viện trợ và vay ưu đãi, kind: external, unit: triệu USD/năm, scope: edge, ops: [set, scale, add, series], min: 0, max: 100000}
+  flow.import_subsidized: {label: Hàng nhập giá ưu đãi, kind: external, unit: triệu USD/năm, scope: edge, ops: [set, scale, add, series], min: 0, max: 100000}
+  flow.export_market:    {label: Sức mua thị trường xuất khẩu, kind: external, unit: triệu USD/năm, scope: edge, ops: [set, scale, add, series], min: 0, max: 1000000}
+  flow.fdi:              {label: Vốn đầu tư nước ngoài, kind: external, unit: triệu USD/năm, scope: edge, ops: [set, scale, add, series], min: 0, max: 1000000}
+  flow.remittance:       {label: Kiều hối, kind: external, unit: triệu USD/năm, scope: edge, ops: [set, scale, add, series], min: 0, max: 100000}
+
+  # ---------- Quan hệ giữa các nước (edge) ----------
+  rel.trade_barrier: {label: Rào cản thương mại, kind: external, unit: "0–1 (1 = cấm vận)", scope: edge, ops: [set, series], min: 0, max: 1}
+  rel.diplomatic:    {label: Quan hệ ngoại giao, kind: external, unit: "-1–1 (-1 thù địch, 1 thân thiết)", scope: edge, ops: [set, add, series], min: -1, max: 1}
+
+  # ---------- Chính sách trong nước ----------
+  policy.land_rights:       {label: Quyền dùng đất của hộ, kind: policy, unit: "0–1", scope: [COUNTRY, PROVINCE, REGION], ops: [set, add, series], min: 0, max: 1}
+  policy.migration_freedom: {label: Tự do đi lại, định cư trong nước, kind: policy, unit: "0–1", scope: [COUNTRY, PROVINCE, REGION], ops: [set, add, series], min: 0, max: 1}
+  policy.private_sector:    {label: Mức mở cho kinh tế tư nhân, kind: policy, unit: "0–1", scope: [COUNTRY], ops: [set, add, series], min: 0, max: 1}
+  policy.forest_protection: {label: Mức bảo vệ rừng, kind: policy, unit: "0–1", scope: [COUNTRY, PROVINCE, REGION], ops: [set, add, series], min: 0, max: 1}
+  policy.public_investment: {label: Đầu tư công, kind: policy, unit: triệu USD/năm, scope: [COUNTRY, PROVINCE, REGION], ops: [set, scale, add, series], min: 0, max: 1000000}
+  policy.minority_support:  {label: Hỗ trợ vùng dân tộc thiểu số, kind: policy, unit: triệu USD/năm, scope: [COUNTRY, PROVINCE, REGION, ETHNIC], ops: [set, scale, add, series], min: 0, max: 100000}
+
+  # ---------- Cách hành xử ----------
+  decision.unrest_response: {label: Cách xử lý bất ổn, kind: decision, unit: "0–1 (0 đối thoại, 1 cứng rắn)", scope: [COUNTRY, PROVINCE, REGION], ops: [set, series], min: 0, max: 1}
+
+  # ---------- Cú sốc ----------
+  shock.storm:    {label: Bão, kind: shock, unit: cấp 1–5, scope: [PROVINCE, REGION], ops: [set], min: 1, max: 5, default_duration: 1}
+  shock.flood:    {label: Lũ lụt, kind: shock, unit: cấp 1–5, scope: [PROVINCE, REGION], ops: [set], min: 1, max: 5, default_duration: 1}
+  shock.drought:  {label: Hạn hán, kind: shock, unit: cấp 1–5, scope: [PROVINCE, REGION, COUNTRY], ops: [set], min: 1, max: 5, default_duration: 6}
+  shock.epidemic: {label: Dịch bệnh, kind: shock, unit: "0–1", scope: [COUNTRY, PROVINCE, REGION], ops: [set, series], min: 0, max: 1, default_duration: 12}

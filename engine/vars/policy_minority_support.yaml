@@ -1,0 +1,9 @@
+# Hỗ trợ vùng dân tộc thiểu số
+id: policy.minority_support
+label: Hỗ trợ vùng dân tộc thiểu số
+unit: triệu USD/năm
+level: province
+kind: lever
+range: [0, 100000]
+default: 0
+written_by: []

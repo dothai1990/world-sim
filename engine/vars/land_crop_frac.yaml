@@ -1,0 +1,10 @@
+# Đất canh tác (gồm cây lâu năm)
+id: land.crop_frac
+label: Đất canh tác (gồm cây lâu năm)
+unit: 0–1
+level: cell
+kind: state
+range: [0, 1]
+default: 0
+written_by: [land.conversion]
+aggregate: mean

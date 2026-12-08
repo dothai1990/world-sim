@@ -1,0 +1,100 @@
+PARAMS
+| Tham số | Giá trị | low–high | Hiệu chỉnh? | Nguồn / lý do |
+|---|---|---|---|---|
+| pop.natural_growth.g_cap | 0.028 | 0.022–0.034 | không (cố định) | Tăng tự nhiên khi chưa có thu nhập (mỗi năm). Tâm = ước lượng 1989 ~2,9%/năm (CDR cả nước 1989 = 7,3‰ GSO; CBR vùng giả định ~38‰); bảng tham chiếu natural_increase_tay_nguyen.csv (kho dữ liệu), docs/research/vn-demography-tay-... |
+| pop.natural_growth.g_floor | 0.011 | 0.008–0.014 | không (cố định) | Tăng tự nhiên khi thu nhập rất cao (mỗi năm). Tâm cỡ mức cả nước 1999 (CBR 19,9‰ - CDR 5,6‰ = 1,4%) trừ chênh lệch vùng; verify |
+| pop.natural_growth.kinh_rel | 0.75 | 0.6–0.9 | không (cố định) | Tăng tự nhiên người Kinh so với nhóm khác trong cùng ô (mức sinh thấp hơn ở đô thị/Kinh: TFR đô thị 1,67 so nông thôn 2,57 năm 1999, GSO 2010 Bảng 4.1); verify |
+| pop.natural_growth.lam | 0.1 | 0.05–0.2 | không (cố định) | Tốc độ kéo g về g_eq (1/năm): ~ nửa vòng 7 năm, hợp với TFR Tây Nguyên giảm 3,56 xuống 2,65 trong 1999-2009 (GSO 2010 Bảng 4.2); verify |
+| pop.natural_growth.shock_rho | 0.7 | 0.7–0.7 | không (cố định) | Tự tương quan hằng năm của nhiễu bền; chọn mô hình, không có số liệu để ước lượng |
+| pop.natural_growth.shock_sd | 0.1 | 0–0.25 | không (cố định) | Độ lệch chuẩn dừng của log-nhiễu bền của tăng tự nhiên (cấp tỉnh). Đặt theo độ rộng không chắc chắn của ước lượng g (±0,4 điểm trên 2,5% ~ 15%); bước hiệu chỉnh độ phủ có thể đổi (docs/CALIBRATION.md) |
+| pop.natural_growth.shock_w_reg | 0.5 | 0.5–0.5 | không (cố định) | Phần phương sai nhiễu chung cho cả vùng (phần còn lại riêng từng tỉnh); chọn mô hình |
+| pop.natural_growth.y_half | 150 | 80–300 | không (cố định) | Thu nhập cà phê bình quân đầu người (USD/năm) ở đó g_eq nằm giữa g_cap và g_floor; số minh hoạ chọn để g_eq ~2,2% ở mức thu nhập cuối thập niên 1990 (tăng tự nhiên vùng 1999 ~2,2%); không nhận dạng được từ số liệu, giữ ở giá tr... |
+| pop.migration.base_rate | 0.06 | 0.04–0.08 | không (cố định) | Tỷ lệ nhập cư cơ sở (mỗi năm, trước hệ số thu nhập và tự do cư trú 0,5). Đặt để dòng nhập cư thuần đầu mô phỏng cỡ 2-3%/năm dân: tăng dân số Tây Nguyên 1989-1999 ~5,1%/năm (bài tạp chí 2015, verify) trừ tăng tự nhiên ~2,5%; Har... |
+| pop.migration.kappa | 1 | 0.5–1.5 | không (cố định) | Độ nhạy của dòng nhập cư với chênh lệch thu nhập; giá trị đầu của bản gốc, dữ liệu hiện có không nhận dạng được (docs/CALIBRATION.md) |
+| pop.migration.noise_sd | 0.2 | 0–0.3 | không (cố định) | Nhiễu ngẫu nhiên hằng tháng của dòng nhập cư (không bền); giữ ở giá trị đầu |
+| pop.migration.shock_sd | 0.3 | 0–0.5 | không (cố định) | Độ lệch chuẩn dừng của log-nhiễu bền của nhập cư (cấp tỉnh). Dòng nhập cư biến động mạnh theo năm và theo tỉnh (chính sách kinh tế mới, di cư tự phát); bước hiệu chỉnh độ phủ có thể đổi |
+| pop.migration.y_base | 120 | 80–180 | không (cố định) | Thu nhập nền bình quân đầu người ngoài cà phê ở Tây Nguyên (USD/năm); số minh họa, không nhận dạng được |
+| pop.migration.y_origin | 250 | 180–350 | không (cố định) | Thu nhập bình quân đầu người ở vùng xuất cư (USD/năm); số minh họa, không nhận dạng được |
+| land.conversion.coffee_forest_share | 0.7 | 0.5–0.9 | không (cố định) | Phần cà phê trồng mới lấy từ rừng; hướng theo Meyfroidt, Vu & Hoang 2013, số |
+| land.conversion.fp_eff | 0.6 | 0.3–0.9 | không (cố định) | Mức giảm chuyển đổi rừng tối đa khi bảo vệ rừng = 1 |
+| land.conversion.ha_per_capita | 0.02383 | 0.01508–0.03258 | có | calibrated on rolling-origin training 1991/93/95→1998 (forest TMF + FAOSTAT national coffee), see docs/CALIBRATION.md. Ha đất canh tác mở thêm mỗi người mỗi năm (ngoài cà phê); hướng theo Müller & Zeller 2002, |
+| land.conversion.loss_to_crop | 0.8 | 0.5–1 | không (cố định) | Phần rừng mất trở thành đất canh tác; phần còn lại thành đất khác (cây lâu năm ngoài cà phê, đất bỏ hoang, xây dựng) mà rừng viễn thám tính là mất. Dữ liệu huấn luyện không có chuỗi đất canh tác đo được nên không nhận dạng được... |
+| land.conversion.other_forest_share | 0.8 | 0.5–1 | không (cố định) | Phần đất canh tác mở thêm lấy từ rừng (còn lại là đất trống) |
+| land.conversion.shock_sd | 0.5 | 0–0.5 | có | calibrated on rolling-origin training 1991/93/95→1998 (forest TMF + FAOSTAT national coffee), see docs/CALIBRATION.md. Độ lệch chuẩn dừng của log-nhiễu bền của mở đất canh tác theo dân số (cấp tỉnh); bước hiệu chỉnh độ phủ có t... |
+| land.coffee_expansion.abandon_rate | 0.1 | 0.05–0.2 | không (cố định) | Tỷ lệ diện tích bỏ mỗi năm khi lỗ hết vốn |
+| land.coffee_expansion.cost_ha | 1362 | 1212–1512 | có | calibrated on rolling-origin training 1991/93/95→1998 (forest TMF + FAOSTAT national coffee), see docs/CALIBRATION.md. Chi phí sản xuất cà phê mỗi ha mỗi năm gồm công lao động (USD); ước lượng thô, |
+| land.coffee_expansion.f_max | 1.5 | 1.2–2 | không (cố định) | Trần của hệ số phản ứng với lợi nhuận |
+| land.coffee_expansion.forest_access | 0.5 | 0.3–0.8 | không (cố định) | Phần rừng trong ô có thể tiếp cận để khai hoang |
+| land.coffee_expansion.fp_eff | 0.6 | 0.3–0.9 | không (cố định) | Mức chặn khai hoang rừng tối đa khi bảo vệ rừng = 1 |
+| land.coffee_expansion.growth_rate | 0.2294 | 0.1794–0.2794 | có | calibrated on rolling-origin training 1991/93/95→1998 (forest TMF + FAOSTAT national coffee), see docs/CALIBRATION.md. Tốc độ nở diện tích mỗi năm ở mức phản ứng cơ sở |
+| land.coffee_expansion.ha_per_worker | 1.2 | 0.8–2 | không (cố định) | Số ha cà phê một lao động chăm được |
+| land.coffee_expansion.labour_share | 0.45 | 0.35–0.55 | không (cố định) | Tỷ lệ dân số tham gia lao động nông nghiệp |
+| land.coffee_expansion.noise_sd | 0.2 | 0–0.3 | không (cố định) | Độ lệch chuẩn nhiễu ngẫu nhiên của quyết định trồng ở từng ô |
+| land.coffee_expansion.roi_ref | 1 | 0.6–1.5 | không (cố định) | Tỷ suất lợi nhuận/chi phí mà ở đó tốc độ mở rộng đạt mức cơ sở |
+| land.coffee_expansion.seed_ha | 2 | 0.5–5 | không (cố định) | Diện tích 'hạt giống' (ha) ở ô thích hợp chưa có cà phê |
+| land.coffee_expansion.shift_share | 0.25 | 0.1–0.4 | không (cố định) | Phần đất canh tác khác có thể chuyển sang cà phê |
+| land.coffee_expansion.shock_sd | 0.5 | 0–0.5 | có | calibrated on rolling-origin training 1991/93/95→1998 (forest TMF + FAOSTAT national coffee), see docs/CALIBRATION.md. Độ lệch chuẩn dừng của log-nhiễu bền của tốc độ trồng cà phê mới (cấp tỉnh); bước hiệu chỉnh độ phủ có thể đổi |
+| land.coffee_expansion.tau_expect | 0.9531 | 0.5781–1.328 | có | calibrated on rolling-origin training 1991/93/95→1998 (forest TMF + FAOSTAT national coffee), see docs/CALIBRATION.md. Thời hằng (năm) của giá kỳ vọng |
+| econ.coffee_income.farmgate | 0.7 | 0.6–0.8 | không (cố định) | Phần giá thế giới nông dân nhận sau chi phí thương mại và vận chuyển |
+| econ.coffee_income.k_drought | 0.1 | 0.05–0.2 | không (cố định) | Giảm năng suất mỗi cấp hạn hán (1-5) |
+| econ.coffee_income.k_dry | 0.1 | 0.05–0.2 | không (cố định) | Giảm năng suất mỗi độ lệch chuẩn mưa thiếu |
+| econ.coffee_income.k_wet | 0.02 | 0–0.05 | không (cố định) | Tăng năng suất mỗi độ lệch chuẩn mưa dư |
+| econ.coffee_income.suit_floor | 0.3 | 0.2–0.5 | không (cố định) | Phần năng suất còn lại ở ô có độ thích hợp bằng 0 |
+| econ.coffee_income.tau_ref | 2 | 1–4 | không (cố định) | Thời hằng (năm) của mốc doanh thu để tính mức sụt |
+| econ.coffee_income.y0 | 1800 | 1500–2200 | không (cố định) | Năng suất cà phê vối Tây Nguyên cỡ 1,5-2,5 tấn/ha (số liệu ngành, ước lượng thô) |
+
+peek_1999_held-out_1999-2005_table.json
+| Biến | Nguồn | Mức | Loại | n (nội suy) | Sai số thay đổi | Sai số mức | Giữ nguyên | Trong 80% thô | Sau nới | Xuất phát nội suy |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Số dân | HYDE | region | reference | 7 (1) | 18.6% | 25.2% | 2.7% | 0% | 0% | có |
+| Số dân | HYDE | province | reference | 28 (4) | 18.7% | 25.4% | 2.8% | 0% | 0% | có |
+| Số dân | HYDE | cell | reference | 3199 (457) | 18.7% | 25.4% | 2.8% | 0% | 0% | có |
+| Độ che phủ rừng | JRC | region | main | 7 (0) | 1.6% | 2.6% | 9.1% | 29% | 86% | không |
+| Độ che phủ rừng | JRC | province | main | 28 (0) | 1.7% | 2.3% | 7.7% | 57% | 68% | không |
+| Độ che phủ rừng | JRC | cell | main | 3199 (0) | 6.7% | 7.6% | 9.1% | 14% | 36% | không |
+| Đất canh tác | HYDE | region | reference | 7 (1) | 1.8% | 21.4% | 11.4% | 71% | 86% | có |
+| Đất canh tác | HYDE | province | reference | 28 (4) | 3.4% | 21.1% | 11.5% | 50% | 64% | có |
+| Đất canh tác | HYDE | cell | reference | 3199 (457) | 7.0% | 22.6% | 11.4% | 22% | 32% | có |
+| Diện tích cà phê | FAOSTAT | region | reference | 7 (0) | 30.9% | 16.9% | 106.5% | 0% | 86% | không |
+
+train_start1991_table.json
+| Biến | Nguồn | Mức | Loại | n (nội suy) | Sai số thay đổi | Sai số mức | Giữ nguyên | Trong 80% thô | Sau nới | Xuất phát nội suy |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Số dân | HYDE | region | reference | 8 (8) | 23.0% | 24.3% | 0.9% | 0% | 0% | không |
+| Số dân | HYDE | province | reference | 24 (24) | 22.5% | 24.2% | 1.8% | 0% | 0% | không |
+| Số dân | HYDE | cell | reference | 3656 (3656) | 22.4% | 24.2% | 2.1% | 0% | 0% | không |
+| Độ che phủ rừng | JRC | region | main | 8 (0) | 0.7% | 1.1% | 9.3% | 88% | 100% | không |
+| Độ che phủ rừng | JRC | province | main | 24 (0) | 1.0% | 1.6% | 9.5% | 67% | 96% | không |
+| Độ che phủ rừng | JRC | cell | main | 3656 (0) | 5.6% | 6.5% | 9.3% | 17% | 42% | không |
+| Đất canh tác | HYDE | region | reference | 8 (8) | 2.1% | 4.2% | 11.6% | 88% | 100% | không |
+| Đất canh tác | HYDE | province | reference | 24 (24) | 5.0% | 7.2% | 11.7% | 33% | 50% | không |
+| Đất canh tác | HYDE | cell | reference | 3656 (3656) | 8.6% | 10.9% | 11.7% | 20% | 37% | không |
+| Diện tích cà phê | FAOSTAT | region | reference | 8 (0) | 38.8% | 23.4% | 102.3% | 0% | 62% | không |
+
+train_start1993_table.json
+| Biến | Nguồn | Mức | Loại | n (nội suy) | Sai số thay đổi | Sai số mức | Giữ nguyên | Trong 80% thô | Sau nới | Xuất phát nội suy |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Số dân | HYDE | region | reference | 6 (6) | 18.1% | 20.7% | 0.7% | 0% | 0% | có |
+| Số dân | HYDE | province | reference | 24 (24) | 17.9% | 20.6% | 1.4% | 0% | 0% | có |
+| Số dân | HYDE | cell | reference | 2742 (2742) | 17.9% | 20.6% | 1.6% | 0% | 0% | có |
+| Độ che phủ rừng | JRC | region | main | 6 (0) | 0.9% | 1.5% | 8.1% | 50% | 100% | không |
+| Độ che phủ rừng | JRC | province | main | 24 (0) | 1.6% | 2.2% | 7.0% | 25% | 75% | không |
+| Độ che phủ rừng | JRC | cell | main | 2742 (0) | 5.4% | 6.1% | 8.1% | 13% | 39% | không |
+| Đất canh tác | HYDE | region | reference | 6 (6) | 2.4% | 2.2% | 8.8% | 0% | 100% | có |
+| Đất canh tác | HYDE | province | reference | 24 (24) | 3.8% | 5.2% | 9.1% | 38% | 58% | có |
+| Đất canh tác | HYDE | cell | reference | 2742 (2742) | 6.9% | 9.7% | 8.8% | 18% | 34% | có |
+| Diện tích cà phê | FAOSTAT | region | reference | 6 (0) | 19.7% | 14.6% | 72.4% | 33% | 83% | không |
+
+train_start1995_table.json
+| Biến | Nguồn | Mức | Loại | n (nội suy) | Sai số thay đổi | Sai số mức | Giữ nguyên | Trong 80% thô | Sau nới | Xuất phát nội suy |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Số dân | HYDE | region | reference | 4 (4) | 11.9% | 15.6% | 0.5% | 0% | 0% | có |
+| Số dân | HYDE | province | reference | 16 (16) | 11.8% | 15.5% | 1.0% | 0% | 0% | có |
+| Số dân | HYDE | cell | reference | 1828 (1828) | 11.8% | 15.5% | 1.1% | 0% | 0% | có |
+| Độ che phủ rừng | JRC | region | main | 4 (0) | 1.5% | 2.2% | 7.2% | 0% | 75% | không |
+| Độ che phủ rừng | JRC | province | main | 16 (0) | 1.8% | 2.4% | 6.2% | 12% | 50% | không |
+| Độ che phủ rừng | JRC | cell | main | 1828 (0) | 5.0% | 5.7% | 7.2% | 14% | 36% | không |
+| Đất canh tác | HYDE | region | reference | 4 (4) | 1.2% | 8.5% | 6.2% | 75% | 100% | có |
+| Đất canh tác | HYDE | province | reference | 16 (16) | 2.2% | 8.4% | 6.3% | 56% | 62% | có |
+| Đất canh tác | HYDE | cell | reference | 1828 (1828) | 4.4% | 10.7% | 6.2% | 23% | 36% | có |
+| Diện tích cà phê | FAOSTAT | region | reference | 4 (0) | 31.8% | 20.4% | 66.2% | 0% | 50% | không |

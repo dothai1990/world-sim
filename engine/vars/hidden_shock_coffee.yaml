@@ -1,0 +1,9 @@
+# Log-nhiễu cấu trúc bền (AR(1)) của tốc độ trồng cà phê, cấp tỉnh; hệ số nhân = exp(z - sd^2/2) (engine/noisekit.py)
+id: hidden.shock_coffee
+label: Nhiễu bền của tốc độ trồng cà phê
+unit: log hệ số nhân
+level: province
+kind: hidden
+range: [-4, 4]
+default: 0
+written_by: [land.coffee_expansion]

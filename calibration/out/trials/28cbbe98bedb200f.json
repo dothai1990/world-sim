@@ -1,0 +1,29 @@
+{
+ "J": 1.0315788907037993,
+ "fingerprint": "b97ea793565b",
+ "info": {
+  "land.coffee_ha": {
+   "coverage": 0.0,
+   "level_rel": 0.18696850008519963,
+   "persist_rel": 0.8133110414248341,
+   "q_rel": 0.32808186166624964,
+   "ratio": 0.40339039427214124
+  },
+  "land.forest_frac": {
+   "coverage": 0.3237847222222222,
+   "level_rel": 0.013356824158836404,
+   "persist_rel": 0.08091455240321979,
+   "q_rel": 0.010297012972670206,
+   "ratio": 0.12725786236025033
+  }
+ },
+ "obj": 0.5306482566323916,
+ "pen": 1.0018612681428154,
+ "runs": 8,
+ "x": {
+  "land.coffee_expansion|cost_ha": 1417.9127376868614,
+  "land.coffee_expansion|growth_rate": 0.29305263244949475,
+  "land.coffee_expansion|tau_expect": 1.2312155472585564,
+  "land.conversion|ha_per_capita": 0.030638881134727427
+ }
+}

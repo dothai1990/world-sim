@@ -1,0 +1,9 @@
+# Mức bảo vệ rừng
+id: policy.forest_protection
+label: Mức bảo vệ rừng
+unit: 0–1
+level: province
+kind: lever
+range: [0, 1]
+default: 0.3
+written_by: []

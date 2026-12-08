@@ -1,0 +1,287 @@
+{
+  "built_utc": "2026-12-07T10:24:31Z",
+  "files": {
+    "truth/clim.precip_anom.parquet": {
+      "bytes": 53192,
+      "columns": [
+        "level",
+        "unit_id",
+        "year",
+        "value",
+        "source",
+        "conf",
+        "anchor_lo",
+        "anchor_hi"
+      ],
+      "nulls": {
+        "anchor_hi": 0,
+        "anchor_lo": 0,
+        "conf": 0,
+        "level": 0,
+        "source": 0,
+        "unit_id": 0,
+        "value": 0,
+        "year": 0
+      },
+      "rows": 4630,
+      "rows_by_level": {
+        "cell": 4570,
+        "province": 50,
+        "region": 10
+      },
+      "sha256": "28a212fae68a754eac5dda10cde6bbcad47b44e213c8c0b3f86abbf240d0729c",
+      "sources": {
+        "CHIRPS v2 mưa năm": {
+          "rows": 4630,
+          "year_max": 2019,
+          "year_min": 2010
+        }
+      },
+      "validation": {
+        "failed": [],
+        "n_checks": 10,
+        "n_fail": 0,
+        "n_pass": 10
+      },
+      "year_max": 2019,
+      "year_min": 2010
+    },
+    "truth/econ.coffee_prod_t.parquet": {
+      "bytes": 5382,
+      "columns": [
+        "level",
+        "unit_id",
+        "year",
+        "value",
+        "source",
+        "conf",
+        "anchor_lo",
+        "anchor_hi"
+      ],
+      "nulls": {
+        "anchor_hi": 0,
+        "anchor_lo": 0,
+        "conf": 0,
+        "level": 0,
+        "source": 0,
+        "unit_id": 0,
+        "value": 0,
+        "year": 0
+      },
+      "rows": 10,
+      "rows_by_level": {
+        "region": 10
+      },
+      "sha256": "0a00ca3eee6769596208a4916238719e2d698892c27ae3c5db2b064b21c24e1a",
+      "sources": {
+        "FAOSTAT sản lượng cà phê xanh, cả nước": {
+          "rows": 10,
+          "year_max": 2019,
+          "year_min": 2010
+        }
+      },
+      "validation": {
+        "failed": [],
+        "n_checks": 11,
+        "n_fail": 0,
+        "n_pass": 11
+      },
+      "year_max": 2019,
+      "year_min": 2010
+    },
+    "truth/land.coffee_ha.parquet": {
+      "bytes": 5414,
+      "columns": [
+        "level",
+        "unit_id",
+        "year",
+        "value",
+        "source",
+        "conf",
+        "anchor_lo",
+        "anchor_hi"
+      ],
+      "nulls": {
+        "anchor_hi": 0,
+        "anchor_lo": 0,
+        "conf": 0,
+        "level": 0,
+        "source": 0,
+        "unit_id": 0,
+        "value": 0,
+        "year": 0
+      },
+      "rows": 10,
+      "rows_by_level": {
+        "region": 10
+      },
+      "sha256": "a2e2f0a1737735d5bf52e68359a37a6b7d9cef2146cc21b6a70b99ec14fd1acc",
+      "sources": {
+        "FAOSTAT diện tích thu hoạch cà phê xanh, cả nước": {
+          "rows": 10,
+          "year_max": 2019,
+          "year_min": 2010
+        }
+      },
+      "validation": {
+        "failed": [],
+        "n_checks": 11,
+        "n_fail": 0,
+        "n_pass": 11
+      },
+      "year_max": 2019,
+      "year_min": 2010
+    },
+    "truth/land.crop_frac.parquet": {
+      "bytes": 59822,
+      "columns": [
+        "level",
+        "unit_id",
+        "year",
+        "value",
+        "source",
+        "conf",
+        "anchor_lo",
+        "anchor_hi"
+      ],
+      "nulls": {
+        "anchor_hi": 0,
+        "anchor_lo": 0,
+        "conf": 0,
+        "level": 0,
+        "source": 0,
+        "unit_id": 0,
+        "value": 0,
+        "year": 0
+      },
+      "rows": 8334,
+      "rows_by_level": {
+        "cell": 8226,
+        "province": 90,
+        "region": 18
+      },
+      "sha256": "2b2c5b93480491a821d8f87d6be513df5c36cf220337274eae93e88efea4b819",
+      "sources": {
+        "ESA CCI land cover cropland (LCCS 10/11/12/20 = 1; 30 = 0,75; 40 = 0,25)": {
+          "rows": 4630,
+          "year_max": 2019,
+          "year_min": 2010
+        },
+        "HYDE 3.2.1 cropland": {
+          "rows": 3704,
+          "year_max": 2017,
+          "year_min": 2010
+        }
+      },
+      "validation": {
+        "failed": [],
+        "n_checks": 11,
+        "n_fail": 0,
+        "n_pass": 11
+      },
+      "year_max": 2019,
+      "year_min": 2010
+    },
+    "truth/land.forest_frac.parquet": {
+      "bytes": 48036,
+      "columns": [
+        "level",
+        "unit_id",
+        "year",
+        "value",
+        "source",
+        "conf",
+        "anchor_lo",
+        "anchor_hi"
+      ],
+      "nulls": {
+        "anchor_hi": 0,
+        "anchor_lo": 0,
+        "conf": 0,
+        "level": 0,
+        "source": 0,
+        "unit_id": 0,
+        "value": 0,
+        "year": 0
+      },
+      "rows": 4630,
+      "rows_by_level": {
+        "cell": 4570,
+        "province": 50,
+        "region": 10
+      },
+      "sha256": "418b0350b7b3ce8b29cde219e4b3dc81cf1d34c59426bf44c492073ef3a7b873",
+      "sources": {
+        "JRC TMF AnnualChange (v1_2025)": {
+          "rows": 4630,
+          "year_max": 2019,
+          "year_min": 2010
+        }
+      },
+      "validation": {
+        "failed": [],
+        "n_checks": 11,
+        "n_fail": 0,
+        "n_pass": 11
+      },
+      "year_max": 2019,
+      "year_min": 2010
+    },
+    "truth/pop.total.parquet": {
+      "bytes": 73669,
+      "columns": [
+        "level",
+        "unit_id",
+        "year",
+        "value",
+        "source",
+        "conf",
+        "anchor_lo",
+        "anchor_hi"
+      ],
+      "nulls": {
+        "anchor_hi": 0,
+        "anchor_lo": 0,
+        "conf": 0,
+        "level": 0,
+        "source": 0,
+        "unit_id": 0,
+        "value": 0,
+        "year": 0
+      },
+      "rows": 8334,
+      "rows_by_level": {
+        "cell": 8226,
+        "province": 90,
+        "region": 18
+      },
+      "sha256": "b4bacab4bc87b1ab2a0c04d9ac6f0abf0421f3db137cd87be345bef0bd9309ce",
+      "sources": {
+        "HYDE 3.2.1 popc": {
+          "rows": 3704,
+          "year_max": 2017,
+          "year_min": 2010
+        },
+        "WorldPop 1 km": {
+          "rows": 4630,
+          "year_max": 2019,
+          "year_min": 2010
+        }
+      },
+      "validation": {
+        "failed": [],
+        "n_checks": 11,
+        "n_fail": 0,
+        "n_pass": 11
+      },
+      "year_max": 2019,
+      "year_min": 2010
+    }
+  },
+  "rule": "chỉ calibration/peek.py được đọc; không in, ghi log, vẽ hay tóm tắt giá trị năm >= 2010",
+  "schema": "wsim-sealed/0.1",
+  "seal_years": [
+    2010,
+    2019
+  ]
+}

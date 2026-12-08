@@ -1,0 +1,10 @@
+# Rừng chuyển sang đất canh tác trong tháng
+id: land.conversion_ha
+label: Rừng chuyển sang đất canh tác trong tháng
+unit: ha/tháng
+level: cell
+kind: state
+range: [0, 1000000000.0]
+default: 0
+written_by: [land.conversion]
+aggregate: sum

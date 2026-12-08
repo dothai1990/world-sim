@@ -1,0 +1,12 @@
+schema: wsim-input/0.1
+mode: verify
+start:
+  region: Tây Nguyên
+  year: 1991
+
+interventions:
+  - t: 1993-06
+    target: Thế giới
+    var: price.coffee
+    op: scale
+    value: 1.4

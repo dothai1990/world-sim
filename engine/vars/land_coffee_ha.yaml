@@ -1,0 +1,11 @@
+# Diện tích cà phê đang cho trái (khớp ảnh chụp và số thật FAOSTAT "diện tích thu hoạch"); diện tích mới trồng ở land.coffee_young
+id: land.coffee_ha
+label: Diện tích cà phê
+unit: ha
+level: cell
+kind: state
+range: [0, 1000000000.0]
+default: 0
+written_by: [land.coffee_expansion]
+aggregate: sum
+key: true

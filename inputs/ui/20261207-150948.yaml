@@ -1,0 +1,33 @@
+schema: wsim-input/0.1
+mode: verify
+start:
+  region: Tây Nguyên
+  year: 1991
+
+interventions:
+  - t: 1993-06
+    target: Thế giới
+    var: price.coffee
+    op: scale
+    value: 1.5
+  - t: 1992
+    target: Tây Nguyên
+    var: policy.land_rights
+    op: set
+    value: 0.7
+  - t: 1991
+    target: Thế giới
+    var: price.coffee
+    op: series
+    value: {1991: 1.5, 1994: 3}
+    interp: linear
+  - t: 1991
+    edge: {from: Khối SEV, to: Việt Nam}
+    var: flow.aid
+    op: scale
+    value: 0.2
+  - t: 2002-03
+    target: Tây Nguyên
+    var: policy.forest_protection
+    op: set
+    value: 0.8

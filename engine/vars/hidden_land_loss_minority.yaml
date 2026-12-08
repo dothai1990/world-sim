@@ -1,0 +1,10 @@
+# Đất tập quán của dân tộc thiểu số đã mất (cộng dồn)
+id: hidden.land_loss_minority
+label: Đất tập quán của dân tộc thiểu số đã mất (cộng dồn)
+unit: ha
+level: cell
+kind: hidden
+range: [0, 1000000000.0]
+default: 0
+written_by: [hidden.land_loss_minority]
+aggregate: sum

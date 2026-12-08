@@ -1,0 +1,10 @@
+# Năng suất cà phê
+id: econ.coffee_yield
+label: Năng suất cà phê
+unit: kg/ha/năm
+level: cell
+kind: state
+range: [0, 100000]
+default: 0
+written_by: [econ.coffee_income]
+aggregate: mean

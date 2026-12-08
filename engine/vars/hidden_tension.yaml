@@ -1,0 +1,9 @@
+# Căng thẳng xã hội
+id: hidden.tension
+label: Căng thẳng xã hội
+unit: 0–1
+level: province
+kind: hidden
+range: [0, 1]
+default: 0.15
+written_by: [hidden.tension]

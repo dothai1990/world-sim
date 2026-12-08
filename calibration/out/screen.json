@@ -1,0 +1,581 @@
+{
+ "base": {
+  "J": 0.682611410529087,
+  "info": {
+   "land.coffee_ha": {
+    "coverage": 0.0,
+    "level_rel": 0.19427374029561123,
+    "persist_rel": 0.8133110414248341,
+    "q_rel": 0.3428535385538728,
+    "ratio": 0.42155278988126116
+   },
+   "land.forest_frac": {
+    "coverage": 0.14149305555555555,
+    "level_rel": 0.023904220502071284,
+    "persist_rel": 0.08091455240321979,
+    "q_rel": 0.02112344144072078,
+    "ratio": 0.2610586206478258
+   }
+  }
+ },
+ "params": {
+  "econ.coffee_income|farmgate": {
+   "high": {
+    "J": 0.5970494919349901,
+    "land.coffee_ha": 0.36884852927852924,
+    "land.forest_frac": 0.2282009626564609,
+    "x": 0.8
+   },
+   "low": {
+    "J": 0.7516990961602376,
+    "land.coffee_ha": 0.4626755499395637,
+    "land.forest_frac": 0.28902354622067383,
+    "x": 0.6
+   },
+   "sens": {
+    "land.coffee_ha": 0.05270426060273192,
+    "land.forest_frac": 0.03285765799136492
+   }
+  },
+  "econ.coffee_income|k_drought": {
+   "high": {
+    "J": 0.682611410529087,
+    "land.coffee_ha": 0.42155278988126116,
+    "land.forest_frac": 0.2610586206478258,
+    "x": 0.2
+   },
+   "low": {
+    "J": 0.682611410529087,
+    "land.coffee_ha": 0.42155278988126116,
+    "land.forest_frac": 0.2610586206478258,
+    "x": 0.05
+   },
+   "sens": {
+    "land.coffee_ha": 0.0,
+    "land.forest_frac": 0.0
+   }
+  },
+  "econ.coffee_income|k_dry": {
+   "high": {
+    "J": 0.693242969426392,
+    "land.coffee_ha": 0.4268775712081135,
+    "land.forest_frac": 0.26636539821827854,
+    "x": 0.2
+   },
+   "low": {
+    "J": 0.6765008805713503,
+    "land.coffee_ha": 0.41829695277269197,
+    "land.forest_frac": 0.2582039277986583,
+    "x": 0.05
+   },
+   "sens": {
+    "land.coffee_ha": 0.005324781326852324,
+    "land.forest_frac": 0.005306777570452725
+   }
+  },
+  "econ.coffee_income|k_wet": {
+   "high": {
+    "J": 0.6743419957520087,
+    "land.coffee_ha": 0.41642807841890755,
+    "land.forest_frac": 0.2579139173331012,
+    "x": 0.05
+   },
+   "low": {
+    "J": 0.6881263981389281,
+    "land.coffee_ha": 0.4250038071606225,
+    "land.forest_frac": 0.26312259097830554,
+    "x": 0.0
+   },
+   "sens": {
+    "land.coffee_ha": 0.005124711462353604,
+    "land.forest_frac": 0.003144703314724606
+   }
+  },
+  "econ.coffee_income|suit_floor": {
+   "high": {
+    "J": 0.6787902086324707,
+    "land.coffee_ha": 0.4191287500830844,
+    "land.forest_frac": 0.2596614585493863,
+    "x": 0.5
+   },
+   "low": {
+    "J": 0.6844982991592781,
+    "land.coffee_ha": 0.42287412047495976,
+    "land.forest_frac": 0.26162417868431836,
+    "x": 0.2
+   },
+   "sens": {
+    "land.coffee_ha": 0.002424039798176736,
+    "land.forest_frac": 0.0013971620984394861
+   }
+  },
+  "econ.coffee_income|tau_ref": {
+   "high": {
+    "J": 0.682611410529087,
+    "land.coffee_ha": 0.42155278988126116,
+    "land.forest_frac": 0.2610586206478258,
+    "x": 4.0
+   },
+   "low": {
+    "J": 0.682611410529087,
+    "land.coffee_ha": 0.42155278988126116,
+    "land.forest_frac": 0.2610586206478258,
+    "x": 1.0
+   },
+   "sens": {
+    "land.coffee_ha": 0.0,
+    "land.forest_frac": 0.0
+   }
+  },
+  "econ.coffee_income|y0": {
+   "high": {
+    "J": 0.5563982876884344,
+    "land.coffee_ha": 0.3454176308668847,
+    "land.forest_frac": 0.21098065682154965,
+    "x": 2200.0
+   },
+   "low": {
+    "J": 0.7617396405119787,
+    "land.coffee_ha": 0.4685926881322962,
+    "land.forest_frac": 0.2931469523796825,
+    "x": 1500.0
+   },
+   "sens": {
+    "land.coffee_ha": 0.07613515901437645,
+    "land.forest_frac": 0.05007796382627616
+   }
+  },
+  "land.coffee_expansion|abandon_rate": {
+   "high": {
+    "J": 0.682668282017686,
+    "land.coffee_ha": 0.4211281970876716,
+    "land.forest_frac": 0.26154008493001446,
+    "x": 0.2
+   },
+   "low": {
+    "J": 0.682532597902297,
+    "land.coffee_ha": 0.42171590715280277,
+    "land.forest_frac": 0.26081669074949426,
+    "x": 0.05
+   },
+   "sens": {
+    "land.coffee_ha": 0.00042459279358958435,
+    "land.forest_frac": 0.00048146428218864834
+   }
+  },
+  "land.coffee_expansion|cost_ha": {
+   "high": {
+    "J": 0.7649430919138424,
+    "land.coffee_ha": 0.4709899590440962,
+    "land.forest_frac": 0.29395313286974617,
+    "x": 1700.0
+   },
+   "low": {
+    "J": 0.5353724537390268,
+    "land.coffee_ha": 0.33312155211904554,
+    "land.forest_frac": 0.2022509016199812,
+    "x": 1100.0
+   },
+   "sens": {
+    "land.coffee_ha": 0.08843123776221562,
+    "land.forest_frac": 0.058807719027844624
+   }
+  },
+  "land.coffee_expansion|f_max": {
+   "high": {
+    "J": 0.682611410529087,
+    "land.coffee_ha": 0.42155278988126116,
+    "land.forest_frac": 0.2610586206478258,
+    "x": 2.0
+   },
+   "low": {
+    "J": 0.6863937622713188,
+    "land.coffee_ha": 0.4240915039903375,
+    "land.forest_frac": 0.26230225828098125,
+    "x": 1.2
+   },
+   "sens": {
+    "land.coffee_ha": 0.0025387141090763565,
+    "land.forest_frac": 0.0012436376331554366
+   }
+  },
+  "land.coffee_expansion|forest_access": {
+   "high": {
+    "J": 0.675528828379729,
+    "land.coffee_ha": 0.41775348035300097,
+    "land.forest_frac": 0.2577753480267281,
+    "x": 0.8
+   },
+   "low": {
+    "J": 0.6908748719708211,
+    "land.coffee_ha": 0.4258897292925406,
+    "land.forest_frac": 0.26498514267828055,
+    "x": 0.3
+   },
+   "sens": {
+    "land.coffee_ha": 0.004336939411279439,
+    "land.forest_frac": 0.003926522030454738
+   }
+  },
+  "land.coffee_expansion|growth_rate": {
+   "high": {
+    "J": 0.556826035823968,
+    "land.coffee_ha": 0.35215539485422326,
+    "land.forest_frac": 0.2046706409697447,
+    "x": 0.35
+   },
+   "low": {
+    "J": 0.746705885510939,
+    "land.coffee_ha": 0.459607707141283,
+    "land.forest_frac": 0.287098178369656,
+    "x": 0.15
+   },
+   "sens": {
+    "land.coffee_ha": 0.0693973950270379,
+    "land.forest_frac": 0.056387979678081124
+   }
+  },
+  "land.coffee_expansion|ha_per_worker": {
+   "high": {
+    "J": 0.6764895055369307,
+    "land.coffee_ha": 0.41836342170910773,
+    "land.forest_frac": 0.25812608382782287,
+    "x": 2.0
+   },
+   "low": {
+    "J": 0.6916482863781646,
+    "land.coffee_ha": 0.4261053474390534,
+    "land.forest_frac": 0.26554293893911113,
+    "x": 0.8
+   },
+   "sens": {
+    "land.coffee_ha": 0.004552557557792214,
+    "land.forest_frac": 0.004484318291285316
+   }
+  },
+  "land.coffee_expansion|labour_share": {
+   "high": {
+    "J": 0.6796093108943397,
+    "land.coffee_ha": 0.41998907675900343,
+    "land.forest_frac": 0.25962023413533636,
+    "x": 0.55
+   },
+   "low": {
+    "J": 0.6876930931763292,
+    "land.coffee_ha": 0.4241140984402958,
+    "land.forest_frac": 0.2635789947360334,
+    "x": 0.35
+   },
+   "sens": {
+    "land.coffee_ha": 0.0025613085590346363,
+    "land.forest_frac": 0.0025203740882075998
+   }
+  },
+  "land.coffee_expansion|roi_ref": {
+   "high": {
+    "J": 0.7496458098193164,
+    "land.coffee_ha": 0.46137659912838475,
+    "land.forest_frac": 0.2882692106909317,
+    "x": 1.5
+   },
+   "low": {
+    "J": 0.5830241710100382,
+    "land.coffee_ha": 0.3670204870806782,
+    "land.forest_frac": 0.21600368392936,
+    "x": 0.6
+   },
+   "sens": {
+    "land.coffee_ha": 0.054532302800582966,
+    "land.forest_frac": 0.045054936718465805
+   }
+  },
+  "land.coffee_expansion|seed_ha": {
+   "high": {
+    "J": 0.682303299142432,
+    "land.coffee_ha": 0.4213836735331563,
+    "land.forest_frac": 0.2609196256092758,
+    "x": 5.0
+   },
+   "low": {
+    "J": 0.6827538614873945,
+    "land.coffee_ha": 0.42163002885032846,
+    "land.forest_frac": 0.261123832637066,
+    "x": 0.5
+   },
+   "sens": {
+    "land.coffee_ha": 0.00016911634810484744,
+    "land.forest_frac": 0.00013899503855002715
+   }
+  },
+  "land.coffee_expansion|shift_share": {
+   "high": {
+    "J": 0.6706313209851944,
+    "land.coffee_ha": 0.41285907470214983,
+    "land.forest_frac": 0.2577722462830446,
+    "x": 0.4
+   },
+   "low": {
+    "J": 0.7027407278994275,
+    "land.coffee_ha": 0.4365657841835276,
+    "land.forest_frac": 0.26617494371589995,
+    "x": 0.1
+   },
+   "sens": {
+    "land.coffee_ha": 0.015012994302266436,
+    "land.forest_frac": 0.005116323068074136
+   }
+  },
+  "land.coffee_expansion|tau_expect": {
+   "high": {
+    "J": 0.7341309001674994,
+    "land.coffee_ha": 0.45969098665440994,
+    "land.forest_frac": 0.2744399135130895,
+    "x": 2.0
+   },
+   "low": {
+    "J": 0.6315351134925591,
+    "land.coffee_ha": 0.3793681148672314,
+    "land.forest_frac": 0.2521669986253277,
+    "x": 0.5
+   },
+   "sens": {
+    "land.coffee_ha": 0.04218467501402978,
+    "land.forest_frac": 0.013381292865263683
+   }
+  },
+  "land.conversion|coffee_forest_share": {
+   "high": {
+    "J": 0.6620429824918086,
+    "land.coffee_ha": 0.42158403863126487,
+    "land.forest_frac": 0.2404589438605437,
+    "x": 0.9
+   },
+   "low": {
+    "J": 0.703221644788496,
+    "land.coffee_ha": 0.4215213080735834,
+    "land.forest_frac": 0.2817003367149127,
+    "x": 0.5
+   },
+   "sens": {
+    "land.coffee_ha": 3.148180767775788e-05,
+    "land.forest_frac": 0.020641716067086868
+   }
+  },
+  "land.conversion|ha_per_capita": {
+   "high": {
+    "J": 0.6017842821691723,
+    "land.coffee_ha": 0.4225013750447684,
+    "land.forest_frac": 0.17928290712440398,
+    "x": 0.04
+   },
+   "low": {
+    "J": 1.0973661156244987,
+    "land.coffee_ha": 0.42036269044353314,
+    "land.forest_frac": 0.6770034251809656,
+    "x": 0.005
+   },
+   "sens": {
+    "land.coffee_ha": 0.0011900994377280205,
+    "land.forest_frac": 0.41594480453313976
+   }
+  },
+  "land.conversion|loss_to_crop": {
+   "high": {
+    "J": 0.6818533860782747,
+    "land.coffee_ha": 0.42104755710559405,
+    "land.forest_frac": 0.2608058289726807,
+    "x": 1.0
+   },
+   "low": {
+    "J": 0.6838063933070847,
+    "land.coffee_ha": 0.4223513162074123,
+    "land.forest_frac": 0.2614550770996724,
+    "x": 0.5
+   },
+   "sens": {
+    "land.coffee_ha": 0.0007985263261511277,
+    "land.forest_frac": 0.00039645645184660516
+   }
+  },
+  "land.conversion|other_forest_share": {
+   "high": {
+    "J": 0.6060378966781684,
+    "land.coffee_ha": 0.42183837949245323,
+    "land.forest_frac": 0.1841995171857152,
+    "x": 1.0
+   },
+   "low": {
+    "J": 0.8597534188442129,
+    "land.coffee_ha": 0.4210426094898928,
+    "land.forest_frac": 0.4387108093543201,
+    "x": 0.5
+   },
+   "sens": {
+    "land.coffee_ha": 0.0005101803913683534,
+    "land.forest_frac": 0.1776521887064943
+   }
+  },
+  "pop.migration|base_rate": {
+   "high": {
+    "J": 0.6725329527848677,
+    "land.coffee_ha": 0.4211673608623822,
+    "land.forest_frac": 0.2513655919224855,
+    "x": 0.08
+   },
+   "low": {
+    "J": 0.6927874308795781,
+    "land.coffee_ha": 0.42197411771074855,
+    "land.forest_frac": 0.27081331316882945,
+    "x": 0.04
+   },
+   "sens": {
+    "land.coffee_ha": 0.00042132782948739456,
+    "land.forest_frac": 0.009754692521003638
+   }
+  },
+  "pop.migration|kappa": {
+   "high": {
+    "J": 0.6872047814752749,
+    "land.coffee_ha": 0.42173672446997246,
+    "land.forest_frac": 0.26546805700530246,
+    "x": 1.5
+   },
+   "low": {
+    "J": 0.6770623729610603,
+    "land.coffee_ha": 0.4213413848623437,
+    "land.forest_frac": 0.2557209880987167,
+    "x": 0.5
+   },
+   "sens": {
+    "land.coffee_ha": 0.00021140501891747654,
+    "land.forest_frac": 0.005337632549109128
+   }
+  },
+  "pop.migration|y_base": {
+   "high": {
+    "J": 0.6744063980910572,
+    "land.coffee_ha": 0.4212359692994059,
+    "land.forest_frac": 0.2531704287916513,
+    "x": 180.0
+   },
+   "low": {
+    "J": 0.6870924191816704,
+    "land.coffee_ha": 0.4217362176544463,
+    "land.forest_frac": 0.2653562015272241,
+    "x": 80.0
+   },
+   "sens": {
+    "land.coffee_ha": 0.0003168205818552816,
+    "land.forest_frac": 0.007888191856174509
+   }
+  },
+  "pop.migration|y_origin": {
+   "high": {
+    "J": 0.687875934045538,
+    "land.coffee_ha": 0.4217712134043322,
+    "land.forest_frac": 0.2661047206412059,
+    "x": 350.0
+   },
+   "low": {
+    "J": 0.6736540517664126,
+    "land.coffee_ha": 0.42120370229620124,
+    "land.forest_frac": 0.25245034947021133,
+    "x": 180.0
+   },
+   "sens": {
+    "land.coffee_ha": 0.0003490875850599151,
+    "land.forest_frac": 0.00860827117761448
+   }
+  },
+  "pop.natural_growth|g_cap": {
+   "high": {
+    "J": 0.6817779149483657,
+    "land.coffee_ha": 0.4215399287934028,
+    "land.forest_frac": 0.2602379861549629,
+    "x": 0.034
+   },
+   "low": {
+    "J": 0.6834414182421186,
+    "land.coffee_ha": 0.4215657089847899,
+    "land.forest_frac": 0.26187570925732867,
+    "x": 0.022
+   },
+   "sens": {
+    "land.coffee_ha": 1.291910352874126e-05,
+    "land.forest_frac": 0.0008206344928629039
+   }
+  },
+  "pop.natural_growth|g_floor": {
+   "high": {
+    "J": 0.6825093897903066,
+    "land.coffee_ha": 0.4215513372223155,
+    "land.forest_frac": 0.2609580525679911,
+    "x": 0.014
+   },
+   "low": {
+    "J": 0.6827134101038629,
+    "land.coffee_ha": 0.4215542433091621,
+    "land.forest_frac": 0.2611591667947008,
+    "x": 0.008
+   },
+   "sens": {
+    "land.coffee_ha": 1.4534279009215112e-06,
+    "land.forest_frac": 0.0001005680798347175
+   }
+  },
+  "pop.natural_growth|kinh_rel": {
+   "high": {
+    "J": 0.682611410529087,
+    "land.coffee_ha": 0.42155278988126116,
+    "land.forest_frac": 0.2610586206478258,
+    "x": 0.9
+   },
+   "low": {
+    "J": 0.682611410529087,
+    "land.coffee_ha": 0.42155278988126116,
+    "land.forest_frac": 0.2610586206478258,
+    "x": 0.6
+   },
+   "sens": {
+    "land.coffee_ha": 0.0,
+    "land.forest_frac": 0.0
+   }
+  },
+  "pop.natural_growth|lam": {
+   "high": {
+    "J": 0.6831853925314253,
+    "land.coffee_ha": 0.42156166536928014,
+    "land.forest_frac": 0.2616237271621451,
+    "x": 0.2
+   },
+   "low": {
+    "J": 0.6822620316798935,
+    "land.coffee_ha": 0.4215476477243964,
+    "land.forest_frac": 0.2607143839554971,
+    "x": 0.05
+   },
+   "sens": {
+    "land.coffee_ha": 8.875488018977862e-06,
+    "land.forest_frac": 0.0005651065143192913
+   }
+  },
+  "pop.natural_growth|y_half": {
+   "high": {
+    "J": 0.6823644122574704,
+    "land.coffee_ha": 0.4215492209173004,
+    "land.forest_frac": 0.2608151913401699,
+    "x": 300.0
+   },
+   "low": {
+    "J": 0.6829293253512227,
+    "land.coffee_ha": 0.4215575000462535,
+    "land.forest_frac": 0.2613718253049693,
+    "x": 80.0
+   },
+   "sens": {
+    "land.coffee_ha": 4.710164992316468e-06,
+    "land.forest_frac": 0.00031320465714346213
+   }
+  }
+ }
+}

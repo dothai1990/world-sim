@@ -1,0 +1,18 @@
+# Đăng ký trước cho lần kiểm tra giữ lại tiếp theo (SPEC D4). Phần `window` và `bars` viết tay MỘT LẦN trước khi nhìn số liệu; phần `registered` do
+# `python -m calibration.preregister` ghi (dấu vân tay mô hình, mã băm tham số, mã băm nới dải, mã băm của chính `window` + `bars`).
+# peek.py từ chối chạy nếu: chưa đăng ký, dấu vân tay/mã băm hiện tại khác `registered`, `window`/`bars` bị sửa sau khi đăng ký, hoặc các năm chấm nằm ngoài `window`.
+# Cửa sổ 1999-2005 đã bị nhìn (cả bản hiệu chỉnh đầu lẫn v2) và nay là dữ liệu huấn luyện; cửa sổ kiểm tra tiếp theo là 2010-2019.
+version: 1
+window:
+  start: 2010
+  end: 2019
+bars:
+  rows_class: main            # chỉ số thật green/yellow, đo được, điểm xuất phát đo được (không nội suy)
+  levels: [region, province]  # cấp vùng và tỉnh, từng (biến, nguồn, cấp) một dòng
+  level_error_max: 0.05       # sai số mức = tổng |p50 - số thật| / tổng số thật <= 5% ở MỌI dòng
+  skill_persistence_min: 0.0  # 1 - sai số thay đổi / sai số giữ nguyên > 0 ở MỌI dòng
+  skill_trend_min: 0.0        # 1 - sai số thay đổi / sai số xu hướng > 0 ở MỌI dòng có xu hướng (>= 3 năm trước năm bắt đầu); dòng không có xu hướng ghi "không có"
+  coverage_range: [0.70, 0.90]  # độ phủ p10-p90 GỘP qua các dòng trên phải nằm trong khoảng này; báo kèm khoảng tin cậy Wilson 95%
+  coverage_band: widened      # dải nới theo widening.json (dải người dùng thấy); dải gốc vẫn được báo
+# ---- registered (do not edit by hand) ----
+registered: null

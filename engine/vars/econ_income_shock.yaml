@@ -1,0 +1,9 @@
+# Mức sụt thu nhập cà phê so với mốc
+id: econ.income_shock
+label: Mức sụt thu nhập cà phê so với mốc
+unit: 0–1
+level: province
+kind: state
+range: [0, 1]
+default: 0
+written_by: [econ.coffee_income]

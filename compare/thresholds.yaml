@@ -1,0 +1,38 @@
+# Mọi ngưỡng của mô-đun so nhánh nằm ở đây (docs/COMPARE.md giải thích).
+# Hai nhánh dùng cùng chuỗi ngẫu nhiên nên chênh lệch rất nhỏ vẫn có thể ổn định qua các lần chạy;
+# vì vậy có hai câu hỏi riêng: "cùng chiều" (có nhất quán không) và "đáng kể" (có đủ lớn để đáng nói không).
+
+# Nhất quán: ít nhất tỷ lệ này số lần chạy có chênh lệch cùng dấu với giá trị giữa của chênh lệch.
+same_sign_min: 0.8
+
+# Đáng kể: |giá trị giữa của chênh lệch| phải lớn hơn mức tối thiểu theo cỡ của biến.
+size:
+  # tỷ lệ (thang 0-1): max(abs, rel x |giá trị nhánh gốc|)
+  fraction: {abs: 0.005, rel: 0.10}
+  # xác suất sự kiện: cùng cách, ngưỡng tuyệt đối thấp hơn
+  probability: {abs: 0.002, rel: 0.10}
+  # số đếm, tiền, diện tích...: max(rel x |giá trị nhánh gốc|, thang tuyệt đối của biến).
+  # Biến không có trong count_abs lấy scale_share x giá trị lớn nhất của |nhánh gốc| trên cả chuỗi,
+  # để gốc gần 0 thì chênh lệch rất nhỏ không bị tính là đáng kể.
+  count: {rel: 0.01, scale_share: 0.002}
+  count_abs:
+    pop.total: 100            # người
+    pop.group: 100            # người
+    land.coffee_ha: 10        # ha
+    econ.coffee_income: 10000 # USD/năm
+    pop.inflow_rate: 0.0005   # tỷ lệ dân/năm
+
+# Biến là xác suất sự kiện (dùng ngưỡng "probability").
+probability_vars: [event.unrest_p12, event.unrest_hazard]
+
+# Chuỗi lan truyền: số bước liên tiếp phải giữ "rõ ràng" (nhất quán và đáng kể) thì mới tính là bắt đầu lệch.
+persist_steps: 3
+
+# Theo dân tộc: nhóm có dưới tỷ lệ này số dân cả vùng lúc bắt đầu thì gộp thành "Nhóm khác".
+pool_below_share: 0.01
+
+# Rủi ro bất ổn: cửa sổ (tháng) sau mỗi mốc năm.
+unrest_window_months: 12
+
+# Biến cấp tỉnh không có trong indicators.yaml được gộp lên vùng theo cách này (chỉ dùng cho chuỗi lan truyền).
+province_default_aggregation: mean

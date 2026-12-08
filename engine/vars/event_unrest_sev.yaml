@@ -1,0 +1,9 @@
+# Mức nghiêm trọng của bất ổn trong tháng
+id: event.unrest_sev
+label: Mức nghiêm trọng của bất ổn trong tháng
+unit: 0–1
+level: province
+kind: state
+range: [0, 1]
+default: 0
+written_by: [event.unrest]

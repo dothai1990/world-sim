@@ -1,0 +1,11 @@
+# Độ che phủ rừng
+id: land.forest_frac
+label: Độ che phủ rừng
+unit: 0–1
+level: cell
+kind: state
+range: [0, 1]
+default: 0
+written_by: [land.conversion]
+aggregate: mean
+key: true

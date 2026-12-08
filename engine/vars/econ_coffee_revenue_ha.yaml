@@ -1,0 +1,10 @@
+# Doanh thu cà phê mỗi ha
+id: econ.coffee_revenue_ha
+label: Doanh thu cà phê mỗi ha
+unit: USD/ha/năm
+level: cell
+kind: state
+range: [0, 1000000.0]
+default: 0
+written_by: [econ.coffee_income]
+aggregate: mean

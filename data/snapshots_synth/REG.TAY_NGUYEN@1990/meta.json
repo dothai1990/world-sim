@@ -1,0 +1,58 @@
+{
+  "region": "REG.TAY_NGUYEN",
+  "year": 1990,
+  "grid_deg": 0.1,
+  "created": "2026-12-07",
+  "synthetic": true,
+  "variables": {
+    "pop.total": {
+      "unit": "người",
+      "level": "cell",
+      "source": "Số liệu giả lập (engine/synth.py), không phải số thật",
+      "conf": "green"
+    },
+    "pop.kinh_share": {
+      "unit": "0–1",
+      "level": "cell",
+      "source": "Số liệu giả lập (engine/synth.py), không phải số thật",
+      "conf": "yellow"
+    },
+    "land.forest_frac": {
+      "unit": "0–1",
+      "level": "cell",
+      "source": "Số liệu giả lập (engine/synth.py), không phải số thật",
+      "conf": "yellow"
+    },
+    "land.crop_frac": {
+      "unit": "0–1",
+      "level": "cell",
+      "source": "Số liệu giả lập (engine/synth.py), không phải số thật",
+      "conf": "yellow"
+    },
+    "land.coffee_ha": {
+      "unit": "ha",
+      "level": "cell",
+      "source": "Số liệu giả lập (engine/synth.py), không phải số thật",
+      "conf": "yellow"
+    },
+    "land.coffee_suit": {
+      "unit": "0–1",
+      "level": "cell",
+      "source": "Số liệu giả lập (engine/synth.py), không phải số thật",
+      "conf": "yellow"
+    },
+    "clim.precip_anom": {
+      "unit": "độ lệch chuẩn",
+      "level": "cell",
+      "source": "Số liệu giả lập (engine/synth.py), không phải số thật",
+      "conf": "green"
+    },
+    "price.coffee": {
+      "unit": "USD/kg",
+      "level": "world",
+      "source": "Số liệu giả lập (engine/synth.py), không phải số thật",
+      "conf": "green"
+    }
+  },
+  "hash": "be543be9654eedab6e893bfeedc6d523d8ece7d8432d9ff6221890d5217e8ebd"
+}

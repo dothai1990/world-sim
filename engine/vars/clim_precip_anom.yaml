@@ -1,0 +1,11 @@
+# Mưa năm so với trung bình dài hạn
+id: clim.precip_anom
+label: Mưa năm so với trung bình dài hạn
+unit: độ lệch chuẩn
+level: cell
+kind: state
+range: [-4, 4]
+default: 0
+written_by: [clim.precip_noise]
+aggregate: mean
+exogenous: true   # nhiễu thời tiết ngoại sinh (D2): không chấm điểm

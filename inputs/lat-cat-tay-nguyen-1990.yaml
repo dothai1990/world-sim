@@ -1,0 +1,49 @@
+# Lát cắt Tây Nguyên từ 1990, chế độ kiểm chứng.
+# CÁC CON SỐ DƯỚI ĐÂY LÀ SỐ MINH HỌA, chưa phải số thật. Thay bằng số anh tra được.
+# Dòng note chỉ để người đọc, engine không đọc.
+
+schema: wsim-input/0.1
+mode: verify                 # verify = kiểm chứng (mặc định) · explore = khám phá
+start:
+  region: Tây Nguyên
+  year: 1990
+
+interventions:
+  # --- Giá cà phê thế giới (chuỗi theo năm) ---
+  - t: 1990
+    target: Thế giới
+    var: price.coffee
+    op: series
+    interp: linear
+    value: {1990: 1.5, 1993: 1.4, 1994: 3.0, 1995: 3.2, 1997: 3.5, 1999: 2.2, 2001: 1.0, 2004: 1.5}
+    note: Số minh họa
+
+  # --- Chính sách trong vùng ---
+  - t: 1990
+    target: Tây Nguyên
+    var: policy.migration_freedom
+    op: set
+    value: 0.8
+    note: Không hạn chế di cư lên Tây Nguyên
+
+  - t: 1990
+    target: Tây Nguyên
+    var: policy.land_rights
+    op: set
+    value: 0.3
+    note: Quyền dùng đất của hộ còn yếu
+
+  - t: 1993-10
+    target: Tây Nguyên
+    var: policy.land_rights
+    op: set
+    value: 0.7
+    note: Luật đất đai mới
+
+  # --- Cú sốc từ khối SEV: engine v0 chưa có cơ chế cho các kênh này, sẽ được liệt kê ở mục chưa dùng ---
+  - t: 1991-01
+    edge: {from: Khối SEV, to: Việt Nam}
+    var: flow.aid
+    op: scale
+    value: 0.2
+    note: Viện trợ từ khối SEV giảm mạnh

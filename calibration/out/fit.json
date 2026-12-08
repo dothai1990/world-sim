@@ -1,0 +1,69 @@
+{
+ "J": 0.6305311316060465,
+ "baseline": {
+  "J": 0.682611410529087,
+  "info": {
+   "land.coffee_ha": {
+    "coverage": 0.0,
+    "level_rel": 0.19427374029561123,
+    "persist_rel": 0.8133110414248341,
+    "q_rel": 0.3428535385538728,
+    "ratio": 0.42155278988126116
+   },
+   "land.forest_frac": {
+    "coverage": 0.14149305555555555,
+    "level_rel": 0.023904220502071284,
+    "persist_rel": 0.08091455240321979,
+    "q_rel": 0.02112344144072078,
+    "ratio": 0.2610586206478258
+   }
+  }
+ },
+ "fingerprint": "b97ea793565b",
+ "info": {
+  "land.coffee_ha": {
+   "coverage": 0.0,
+   "level_rel": 0.18668914749689552,
+   "persist_rel": 0.8133110414248341,
+   "q_rel": 0.3280731943112027,
+   "ratio": 0.40337973739598254
+  },
+  "land.forest_frac": {
+   "coverage": 0.13020833333333331,
+   "level_rel": 0.018232516550806835,
+   "persist_rel": 0.08091455240321979,
+   "q_rel": 0.015298146804605155,
+   "ratio": 0.18906545671006397
+  }
+ },
+ "lhs": 150,
+ "obj": 0.5924451941060465,
+ "pen": 0.07617187500000008,
+ "seed": 20261207,
+ "starts": [
+  {
+   "J": 0.6305311316060465,
+   "evals": 85
+  },
+  {
+   "J": 0.6306647187202844,
+   "evals": 83
+  },
+  {
+   "J": 0.6306652480724878,
+   "evals": 75
+  },
+  {
+   "J": 0.6306887734907834,
+   "evals": 70
+  }
+ ],
+ "train": "origins (1991, 1993, 1995) to 1998",
+ "trials_total": 404,
+ "x": {
+  "land.coffee_expansion|cost_ha": 1362.5,
+  "land.coffee_expansion|growth_rate": 0.22937500000000002,
+  "land.coffee_expansion|tau_expect": 0.953125,
+  "land.conversion|ha_per_capita": 0.023828125000000002
+ }
+}

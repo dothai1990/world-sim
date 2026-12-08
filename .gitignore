@@ -1,0 +1,24 @@
+# Môi trường, bộ nhớ đệm
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Dữ liệu gốc tải về (6,6 GB), dựng lại bằng pipeline
+data/raw/
+
+# Kho niêm phong 2010–2019: chỉ giữ README và MANIFEST (mã kiểm tra)
+data/sealed/truth/
+data/sealed/.work/
+
+# Kết quả chạy, sinh lại được
+runs/
+status/
+calibration/out/v1_flawed/
+ui/runmeta/
+
+# Đầu vào biên dịch
+*.compiled.json
+
+# Dấu đã chạy xong của pipeline (riêng từng máy)
+data/.state/
